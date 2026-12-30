@@ -186,7 +186,12 @@ elsewhere, `install` downloads it.
 #}
 #{plain-screen
 
+#{server
 **A screen of its own.** So that the window of that server stays out of sight, the game runs in an X server of its own (`Xwayland`, in full screen). This needs a desktop with Wayland; elsewhere, you see that window behind the game.
+#}
+#{no-server
+**A screen of its own.** On the desktop, GNOME often misses that this game draws anything, and the picture stays black. So the game runs in an X server of its own (`Xwayland`, in full screen). This needs a desktop with Wayland; elsewhere, the game starts without it.
+#}
 #}
 #{kliktopia
 
