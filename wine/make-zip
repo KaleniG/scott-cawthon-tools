@@ -15,7 +15,13 @@ mkdir -p "$work/zip/Game" "$work/zip/nix"
 
 if [ -f "$from" ]; then
 #{archived
+#{no-rar
   7z x -y -bso0 -bsp0 -o"$work/files" "$from"
+#}
+#{rar
+  mkdir "$work/files"
+  bsdtar -xf "$from" -C "$work/files"
+#}
   from="$work/files"
 #}
 #{bare

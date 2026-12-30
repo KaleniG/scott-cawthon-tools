@@ -237,4 +237,4 @@ Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems a
 #}
 
 `./make-zip "@ARCHIVE@"` packs this project together with the game into a zip in `dist/`, or in the
-folder you name behind it, for your own computers (needs `zip` and `7z`).
+folder you name behind it, for your own computers (needs `zip` and @UNPACKER@).

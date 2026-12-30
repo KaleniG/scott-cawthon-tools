@@ -59,16 +59,17 @@ def make(g):
     if flags & {"bars", "left"}: flags.add("small")
     archive = g["archive"]
     flags.add("bare" if archive.endswith(".exe") else "archived")
+    flags.add("rar" if archive.endswith(".rar") else "no-rar")
     var = re.sub(r"[^A-Z0-9]", "", name.upper())
     if var[0].isdigit(): var = "G" + var
     names = g["files"]
     files = [(sha(f"{d}/{n}"), n) for n in names]
-    extra = [p for f, p in (("inno", "innoextract"), ("xdo", "xdotool"), ("ownx", "xwayland"), ("server", "bash"), ("server", "iproute2")) if f in flags]
+    extra = [p for f, p in (("rar", "libarchive"), ("inno", "innoextract"), ("xdo", "xdotool"), ("ownx", "xwayland"), ("server", "bash"), ("server", "iproute2")) if f in flags]
     if kind == "setup": extra = extra
-    deb = ["7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "bars" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "ownx" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
-    fed = [{"xwayland": "xorg-x11-server-Xwayland", "mesa-vulkan-drivers:i386": "mesa-vulkan-drivers.i686", "iproute2": "iproute", "libx11-dev": "libX11-devel"}.get(x, x) for x in deb]
-    arch = [{"xwayland": "xorg-xwayland", "mesa-vulkan-drivers:i386": "lib32-vulkan-icd-loader", "libx11-dev": "libx11"}.get(x, x) for x in deb]
-    other = "`7z` (or `bsdtar`) for the archive" if "archived" in flags else "`7z`"
+    deb = ["libarchive-tools" if "rar" in flags else "7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "bars" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "ownx" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
+    fed = [{"libarchive-tools": "bsdtar", "xwayland": "xorg-x11-server-Xwayland", "mesa-vulkan-drivers:i386": "mesa-vulkan-drivers.i686", "iproute2": "iproute", "libx11-dev": "libX11-devel"}.get(x, x) for x in deb]
+    arch = [{"libarchive-tools": "libarchive", "xwayland": "xorg-xwayland", "mesa-vulkan-drivers:i386": "lib32-vulkan-icd-loader", "libx11-dev": "libx11"}.get(x, x) for x in deb]
+    other = "`bsdtar` for the archive" if "rar" in flags else "`7z` (or `bsdtar`) for the archive" if "archived" in flags else "`7z`"
     if "archived" not in flags:
         deb, fed, arch = ([x for x in l if x != "7zip"] for l in (deb, fed, arch))
         other = ""
@@ -96,6 +97,7 @@ def make(g):
         EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else ""),
         QZIPTITLE=q(title.replace(":", "").replace("/", "-").replace("™", "")), QZIPUSAGE="'Usage: ./make-zip " + q(archive).replace("'", "'\\''") + "|Game [FOLDER]'",
         ADDS="\n".join(f"add {s} {q(n)}" for s, n in files),
+        UNPACKER="`bsdtar`" if "rar" in flags else "`7z`",
         ABOUT=g["about"], INTROEXTRA=g.get("introextra", ""), DISK=f"{max(1, round((size * (2 if kind != 'copy' else 1) / 1e9 + 0.35) * 10)) / 10:g} GB",
         DEBPKGS=" ".join(deb), FEDPKGS=" ".join(fed), ARCHPKGS=" ".join(arch), OTHERPKGS=other,
         WINDOWS=g.get("windows", f"Unpack the file and start `{program}`." if "archived" in flags else f"Just start `{program}`."),

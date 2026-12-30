@@ -19,6 +19,9 @@
 #{inno
 , innoextract
 #}
+#{rar
+, libarchive
+#}
 , libnotify
 , p7zip
 , util-linux

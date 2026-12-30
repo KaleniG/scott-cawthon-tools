@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # zips.sh [NAME ...]: packs the projects with their games into /mnt/shared
-cd ~/Projects/scott-cawthon-tools; export PATH=~/.cache/scott/tools/bin:$PATH; S="/mnt/shared/Scott Cowthon"
+cd ~/Projects/scott-cawthon-tools; export PATH=~/.cache/scott/tools/bin:~/.cache/scott/lar/bin:$PATH; S="/mnt/shared/Scott Cowthon"
 while IFS=$'\t' read -r n a b <&3; do
   [ $# -gt 0 ] && [[ " $* " != *" $n "* ]] && continue
   if [ -n "$b" ]; then (cd ~/Projects/"$n" && ./make-zip "$HOME/.cache/scott/ios/apk/$a" "$S/$b" /mnt/shared)

@@ -103,9 +103,17 @@ need() {
 #{archived
 unpack() { # ARCHIVE FOLDER
   case "$1" in *.exe) mkdir -p "$2"; cp "$1" "$2/"; return ;; esac
+#{no-rar
   if command -v 7z >/dev/null; then 7z x -bso0 -bsp0 -y -o"$2" "$1"
   elif command -v 7zz >/dev/null; then 7zz x -bso0 -bsp0 -y -o"$2" "$1"
   else need bsdtar; mkdir -p "$2"; bsdtar -xf "$1" -C "$2"; fi
+#}
+#{rar
+  # Free versions of 7z can't open this kind of archive
+  need bsdtar
+  mkdir -p "$2"
+  bsdtar -xf "$1" -C "$2"
+#}
 }
 
 #}
