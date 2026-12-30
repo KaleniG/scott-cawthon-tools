@@ -366,9 +366,13 @@ start_screen() { # sets DISPLAY, screen_pid, and the size of that screen
   unset XAUTHORITY
 }
 
+# There is no desktop in that X server, so this does what the game needs of one: it gives the
+# game's window the keyboard@ANDMOVE@.
+watch_window() {
+  local windows focus
 #{moving
-middle() {
   local window key value x y width height
+#}
 #{left
   local left=0 top=0
   if [ $((screen_width * game_height)) -ge $((screen_height * game_width)) ]; then
@@ -378,7 +382,13 @@ middle() {
   fi
 #}
   while sleep 0.3; do
-    for window in $(xdotool search --onlyvisible --class "$wmclass" 2>/dev/null); do
+    windows="$(xdotool search --onlyvisible --class "$wmclass" 2>/dev/null)" || continue
+    focus="$(xdotool getwindowfocus 2>/dev/null)" || focus=""
+    if [ -z "$focus" ] || ! grep -qx "$focus" <<<"$windows"; then
+      xdotool windowfocus "$(tail -n 1 <<<"$windows")" 2>/dev/null || true
+    fi
+#{moving
+    for window in $windows; do
       x="" y="" width=0 height=0
       while IFS='=' read -r key value; do
         case "$key" in X) x="$value" ;; Y) y="$value" ;; WIDTH) width="$value" ;; HEIGHT) height="$value" ;; esac
@@ -396,10 +406,10 @@ middle() {
       fi
 #}
     done
+#}
   done
 }
 
-#}
 #}
 #{kliktopia
 online_program=@QONLINE@
@@ -438,9 +448,7 @@ cmd_play() { # alone | online
 #{ownx
   local screen_pid screen_width screen_height
   start_screen
-#{moving
-  if [ -n "$screen_pid" ]; then middle 9>&- & helpers+=($!); fi
-#}
+  if [ -n "$screen_pid" ]; then watch_window 9>&- & helpers+=($!); fi
 #}
 #{fullwin
   full_screen 9>&- &

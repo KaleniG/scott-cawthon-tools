@@ -97,6 +97,7 @@ def make(g):
         EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else ""),
         QZIPTITLE=q(title.replace(":", "").replace("/", "-").replace("™", "")), QZIPUSAGE="'Usage: ./make-zip " + q(archive).replace("'", "'\\''") + "|Game [FOLDER]'",
         ADDS="\n".join(f"add {s} {q(n)}" for s, n in files),
+        ANDMOVE=" and moves it to the middle" if "moving" in flags else "",
         UNPACKER="`bsdtar`" if "rar" in flags else "`7z`",
         ABOUT=g["about"], INTROEXTRA=g.get("introextra", ""), DISK=f"{max(1, round((size * (2 if kind != 'copy' else 1) / 1e9 + 0.35) * 10)) / 10:g} GB",
         DEBPKGS=" ".join(deb), FEDPKGS=" ".join(fed), ARCHPKGS=" ".join(arch), OTHERPKGS=other,
