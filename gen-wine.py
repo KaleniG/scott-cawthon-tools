@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+# Writes the project of each Windows game from wine/ and games_wine.py.
+#   gen-wine.py [NAME ...]      (all, without names)
+# Makes ~/Projects/NAME; doesn't commit. icons/NAME.png must exist.
+import base64, hashlib, json, os, re, shutil, sys, textwrap
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+from games_wine import GAMES
+src = os.path.expanduser("~/.cache/scott/src/")
+projects = os.path.expanduser("~/Projects/")
+T = lambda n: open(f"{here}/wine/{n}").read()
+DXVK = "d85ce7c79f57ecd765aaa1b9e7007cb875e6fde9f6d331df799bce73d513ce87"
+sums_file = os.path.expanduser("~/.cache/scott/sums.json")
+sums = json.load(open(sums_file)) if os.path.exists(sums_file) else {}
+
+def sha(p):
+    k = f"{p}:{os.path.getsize(p)}"
+    if k not in sums:
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            while b := f.read(1 << 20): h.update(b)
+        sums[k] = h.hexdigest()
+        json.dump(sums, open(sums_file, "w"))
+    return sums[k]
+
+def q(s):   # for bash
+    return '"' + re.sub(r'([\\"$`])', r'\\\1', s) + '"'
+def nixq(s): return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("${", "\\${") + '"'
+
+def fill(text, flags, v):
+    out, stack = [], []
+    # a flag can have a minus in it
+    for line in text.split("\n"):
+        if m := re.fullmatch(r"#\{([\w-]+)", line): stack.append(m[1] in flags); continue
+        if line == "#}": stack.pop(); continue
+        if all(stack): out.append(line)
+    assert not stack
+    text = "\n".join(out)
+    for _ in range(2):
+        text = re.sub(r"@([A-Z0-9]+)@", lambda m: v[m[1]], text)
+    return re.sub(r"\n{3,}", "\n\n", text)
+
+def wrap(s):
+    out = []
+    for p in s.split("\n\n"):
+        out.append(p if re.match(r"[-|`#]", p) else textwrap.fill(p, 100, break_long_words=False, break_on_hyphens=False))
+    return "\n\n".join(out)
+
+def make(g):
+    name, title = g["name"], g["title"]
+    d = src + g["dir"]
+    kind = g.get("kind", "copy")
+    flags = {kind} | set(g.get("flags", []))
+    if flags & {"left", "small-window", "plain-screen"}: flags.add("ownx")
+    if flags & {"fullwin", "bars", "ownx"}: flags.add("xdo")
+    if flags & {"left", "small-window"}: flags.add("moving")
+    if "server" not in flags: flags.add("no-server")
+    if "bars" not in flags: flags.add("no-bars")
+    if flags & {"bars", "left"}: flags.add("small")
+    archive = g["archive"]
+    flags.add("bare" if archive.endswith(".exe") else "archived")
+    var = re.sub(r"[^A-Z0-9]", "", name.upper())
+    if var[0].isdigit(): var = "G" + var
+    names = g["files"]
+    files = [(sha(f"{d}/{n}"), n) for n in names]
+    extra = [p for f, p in (("inno", "innoextract"), ("xdo", "xdotool"), ("ownx", "xwayland"), ("server", "bash"), ("server", "iproute2")) if f in flags]
+    if kind == "setup": extra = extra
+    deb = ["7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "bars" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "ownx" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
+    fed = [{"xwayland": "xorg-x11-server-Xwayland", "mesa-vulkan-drivers:i386": "mesa-vulkan-drivers.i686", "iproute2": "iproute", "libx11-dev": "libX11-devel"}.get(x, x) for x in deb]
+    arch = [{"xwayland": "xorg-xwayland", "mesa-vulkan-drivers:i386": "lib32-vulkan-icd-loader", "libx11-dev": "libx11"}.get(x, x) for x in deb]
+    other = "`7z` (or `bsdtar`) for the archive" if "archived" in flags else "`7z`"
+    if "archived" not in flags:
+        deb, fed, arch = ([x for x in l if x != "7zip"] for l in (deb, fed, arch))
+        other = ""
+    more = {"xdo": "`xdotool`", "bars": "`gcc` with the headers of X11", "inno": "`innoextract`", "ownx": "`Xwayland`", "dxvk": "a 32-bit Vulkan driver", "server": "`ip` (iproute2)"}
+    other = ", ".join([x for x in [other] if x] + [t for f, t in more.items() if f in flags]) or "nothing else"
+    size = sum(os.path.getsize(f"{d}/{n}") for n in names)
+    program = g["exe"]
+    overrides = ";d3d9=n" if "dxvk" in flags else ""
+    w = lambda s: "\n".join("  " + x for x in s.strip("\n").split("\n"))
+    own = g.get("owner", "Scott Cawthon")
+    v = dict(
+        NAME=name, TITLE=title, QTITLE=q(title), NIXTITLE=nixq(title), METATITLE=title.replace('"', ""), YEAR=str(g["year"]), VAR=var,
+        FOLDER=g["folder"], ARCHIVE=archive, QARCHIVE=q(archive),
+        FILES="\n".join("  " + q(f"{s} {n}") for s, n in files),
+        FILETABLE="\n".join(f"| `{n}` | `{s}` |" for s, n in files),
+        QEXE=q(program), QSETUP=q(g.get("setup", "")), QINSTDIR=q(g.get("instdir", "")), OVERRIDES=overrides,
+        DXVKSHA=DXVK, DXVKHASH="sha256-" + base64.b64encode(bytes.fromhex(DXVK)).decode(),
+        INNO=g.get("inno", "").strip("\n"), SETUPTEXT="\n".join(f"  echo {q('  ' + t)}" for t in g.get("setuptext", [])),
+        MODEW=str(g.get("mode", (4, 3))[0]), MODEH=str(g.get("mode", (4, 3))[1]),
+        QWMCLASS=q(g.get("wmclass", program.split("/")[-1].lower())), NIXWMCLASS=nixq(g.get("wmclass", program.split("/")[-1].lower())),
+        DESKTOPCLASS=name if "rename" in flags else g.get("wmclass", program.split("/")[-1].lower()), DEFAULTMODE=g.get("mode_default", "alone"), QONLINE=q(g.get("online", "")), SEARCHMORE=q("|" + name) if "rename" in flags else "",
+        ARGS=" " + g["args"] if g.get("args") else "", COMMENT=g["comment"], NIXCOMMENT=nixq(g["comment"]),
+        EXTRACOPY=(' "$here/fonts"' if "font" in flags else "") + (' "$here/bars.c"' if "bars" in flags else ""),
+        EXTRAPATH="".join(" " + x for x in extra), EXTRASRC=(" ./fonts" if "font" in flags else "") + (" ./bars.c" if "bars" in flags else ""),
+        EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else ""),
+        QZIPTITLE=q(title.replace(":", "").replace("/", "-").replace("™", "")), QZIPUSAGE="'Usage: ./make-zip " + q(archive).replace("'", "'\\''") + "|Game [FOLDER]'",
+        ADDS="\n".join(f"add {s} {q(n)}" for s, n in files),
+        ABOUT=g["about"], INTROEXTRA=g.get("introextra", ""), DISK=f"{max(1, round((size * (2 if kind != 'copy' else 1) / 1e9 + 0.35) * 10)) / 10:g} GB",
+        DEBPKGS=" ".join(deb), FEDPKGS=" ".join(fed), ARCHPKGS=" ".join(arch), OTHERPKGS=other,
+        WINDOWS=g.get("windows", f"Unpack the file and start `{program}`." if "archived" in flags else f"Just start `{program}`."),
+        CONTROLS=g["controls"].strip(), HOWEXTRA=g.get("how", "").strip(), TROUBLE="".join(f"- {t}\n" for t in g.get("trouble", [])),
+        OWNER=own, INNOTEXT=g.get("innotext", ""), FONTTEXT=g.get("fonttext", ""))
+    out = projects + name
+    os.makedirs(out + "/nix", exist_ok=True); os.makedirs(out + "/.github/workflows", exist_ok=True)
+    def put(path, text, mode=0o644):
+        open(f"{out}/{path}", "w").write(text); os.chmod(f"{out}/{path}", mode)
+    launcher = fill(T("launcher"), flags, v)
+    if "font" in flags:
+        launcher = launcher.replace('WINE="${WINE:-wine}"', f'fonts="${{{var}_FONTS:-$here/fonts}}"\nWINE="${{WINE:-wine}}"', 1)
+    put(name, launcher, 0o755)
+    put("package.nix", fill(T("package.nix"), flags, v))
+    put("flake.nix", fill(T("flake.nix"), flags, v)); put("nix/module.nix", fill(T("module.nix"), flags, v))
+    put("make-zip", fill(T("make-zip"), flags, v), 0o755); put(".gitignore", T("gitignore")); put("LICENSE", T("LICENSE"))
+    put(".github/workflows/build.yml", T("build.yml")); put("flake.lock", T("flake.lock"))
+    readme = fill(T("README.md"), flags, v)
+    put("README.md", "\n\n".join(p if re.match(r"[-|`#<]|```", p) or "```" in p or "\n- " in p or "\n|" in p or re.search(r"·", p) else textwrap.fill(p, 100, break_long_words=False, break_on_hyphens=False) for p in readme.rstrip("\n").split("\n\n")) + "\n")
+    shutil.copy(f"{here}/icons/{name}.png", out + "/icon.png")
+    if "bars" in flags: put("bars.c", T("bars.c"))
+    if "font" in flags:
+        os.makedirs(out + "/fonts", exist_ok=True)
+        for f in os.listdir(f"{here}/fonts"): shutil.copy(f"{here}/fonts/{f}", out + "/fonts/")
+    print(name)
+
+if __name__ == "__main__":
+    want = sys.argv[1:]
+    for g in GAMES:
+        if not want or g["name"] in want: make(g)

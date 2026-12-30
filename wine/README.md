@@ -1,0 +1,240 @@
+<p align="center"><img src="icon.png" width="128" alt=""></p>
+
+<h1 align="center">@TITLE@</h1>
+
+@ABOUT@ This runs the Windows version on Linux with Wine@INTROEXTRA@.
+
+- [What you need](#what-you-need)
+- [NixOS](#nixos) · [Debian, Ubuntu, Mint](#debian-ubuntu-mint) · [Fedora](#fedora) ·
+  [Arch](#arch) · [Other Linux](#other-linux) · [Windows](#windows) · [macOS](#macos)
+- [Playing](#playing)
+- [How it works](#how-it-works)
+- [If something doesn't work](#if-something-doesnt-work)
+- [Licenses](#licenses)
+
+## What you need
+
+The game itself, `@ARCHIVE@`. It is not in the git repository; the zip version of this project has
+it, unpacked, in the folder `Game`.
+
+| File | SHA-256 |
+| --- | --- |
+@FILETABLE@
+
+Also about @DISK@ of disk space.
+#{dxvk
+The graphics card needs a driver with Vulkan 1.3; everything from about the last ten years has one.
+#}
+
+## NixOS
+
+To just try it, without installing anything on your system (needs flakes turned on):
+
+```sh
+nix run github:KaleniG/@NAME@ -- install ~/Downloads/"@ARCHIVE@"
+nix run github:KaleniG/@NAME@
+```
+
+To install it, add the flake and turn it on:
+
+```nix
+# flake.nix
+inputs.@NAME@ = {
+  url = "github:KaleniG/@NAME@";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+```nix
+# NixOS configuration
+imports = [ inputs.@NAME@.nixosModules.default ];
+programs.@NAME@.enable = true;
+hardware.graphics.enable32Bit = true;  # the game is a 32-bit program
+```
+
+or, with Home Manager:
+
+```nix
+imports = [ inputs.@NAME@.homeManagerModules.default ];
+programs.@NAME@.enable = true;
+```
+
+Rebuild, then install the game itself once:
+
+```sh
+@NAME@ install ~/Downloads/"@ARCHIVE@"
+```
+
+After that, *@TITLE@* is in your app menu.
+
+From the zip, without GitHub: `url = "path:/where/you/unpacked/it";`, or `nix run path:. -- install`
+and then `nix run path:.` in the unpacked folder.
+
+Options, with their defaults:
+
+```nix
+programs.@NAME@ = {
+  gameFolder = null;  # where the game goes; e.g. "$HOME/Games/@FOLDER@"
+                      # null: ~/.local/share/@NAME@
+  package = …;        # the launcher itself
+};
+```
+
+There is also `overlays.default`, which adds `pkgs.@NAME@`.
+
+## Debian, Ubuntu, Mint
+
+```sh
+sudo dpkg --add-architecture i386 && sudo apt update
+sudo apt install wine wine32:i386 @DEBPKGS@
+```
+
+Then, in the folder with this README:
+
+```sh
+./@NAME@ install    # with the file or a folder behind it, if it is somewhere else
+./@NAME@ menu       # adds it to your app menu
+./@NAME@            # starts it
+```
+
+## Fedora
+
+```sh
+sudo dnf install wine @FEDPKGS@
+```
+
+Then the same three commands as for [Debian](#debian-ubuntu-mint).
+
+## Arch
+
+```sh
+sudo pacman -S wine @ARCHPKGS@
+```
+
+Then the same three commands as for [Debian](#debian-ubuntu-mint).
+
+## Other Linux
+
+Install Wine 10 or newer with support for 32-bit programs, and @OTHERPKGS@. Then use the same three
+commands as for [Debian](#debian-ubuntu-mint).
+
+## Windows
+
+The script isn't for it. @WINDOWS@ Not tested here.
+
+## macOS
+
+[CrossOver](https://www.codeweavers.com/crossover) may run it, with the same steps as on Windows.
+Not tested here.
+
+## Playing
+
+@CONTROLS@
+
+All commands:
+
+```
+#{no-server
+@NAME@                  start the game
+#}
+#{server
+@NAME@                  play alone, with a server of its own
+#}
+#{kliktopia
+@NAME@ online           play over the internet, on the server of kliktopia.org
+#}
+@NAME@ install [FILE]   set everything up
+@NAME@ menu             add the game to the app menu (not needed on NixOS)
+@NAME@ status           show what is installed where
+```
+
+Everything, also your progress, is in `~/.local/share/@NAME@`; to keep it somewhere else, set
+`@VAR@_DIR` to that folder, or `gameFolder` on [NixOS](#nixos). To remove everything, delete that
+folder and, if you used `menu`, also `~/.local/share/applications/@NAME@.desktop` and
+`~/.local/share/icons/hicolor/256x256/apps/@NAME@.png`.
+
+## How it works
+
+The game gets a Wine folder of its own. It is not changed in any way.
+#{setup
+
+**The setup** of the game has to run, because the game is packed in it. `install` opens it and says
+what to click.
+#}
+#{nsis
+
+**The installer.** The file is an installer that somebody put around the game. `install` only takes the game itself out of it; nothing else in there is used or started.
+#}
+#{inno
+
+@INNOTEXT@
+#}
+#{dxvk
+
+**DXVK.** With Wine's own Direct3D 9, the lower half of the picture stays black in games made with
+this engine. [DXVK](https://github.com/doitsujin/dxvk) draws it right. The Nix package brings it;
+elsewhere, `install` downloads it.
+#}
+#{small
+
+**Full screen.** The game switches the screen to a small resolution. With Wine's setting
+`EmulateModeset`, Wine enlarges the picture instead, and the real screen stays as it is.
+#}
+#{server
+
+**The server.** The game was made to be played over the internet, and its server is long gone. But the program of the server came with the game. So the script starts both in a network of their own (`unshare`), in which your PC has the addresses where the game looks for the server. Nothing leaves your PC, and there are no other players. Some systems don't allow such networks for everybody, for example Ubuntu since 24.04; there, the game starts without a server.
+#}
+#{plain-screen
+
+**A screen of its own.** So that the window of that server stays out of sight, the game runs in an X server of its own (`Xwayland`, in full screen). This needs a desktop with Wayland; elsewhere, you see that window behind the game.
+#}
+#{kliktopia
+
+**Kliktopia.** The people of [kliktopia.org](https://kliktopia.org) changed a copy of the game so that it connects to their server, and that is what `online` starts. It really connects to the internet: others can see the name you choose and what you write.
+#}
+#{bars
+
+**The black bars.** White pieces of the game's window can stay beside the picture. `bars.c`, a small program, paints them black a few times while the game starts.
+#}
+#{left
+
+**A screen of its own.** Wine draws the enlarged picture of this game at the left edge of the screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server of its own (`Xwayland`, in full screen), where it can move the window to the middle. This needs a desktop with Wayland; elsewhere, the game starts without it.
+#}
+#{small-window
+
+**A screen of its own.** The game only has a small window of @MODEW@x@MODEH@. So the script starts it in an X server of its own (`Xwayland`), which is just as high and is shown in full screen. This needs a desktop with Wayland; elsewhere, the game opens in its small window.
+#}
+#{fullwin
+
+**Full screen.** The game makes its window as large as the desktop, but GNOME's bar would stay above
+it. The script tells the desktop that the window is meant to be full screen.
+#}
+#{font
+
+@FONTTEXT@
+#}
+@HOWEXTRA@
+Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems are not tested.
+
+## If something doesn't work
+
+@TROUBLE@- **"the game is already open", but it isn't:** something of Wine is still running;
+  `WINEPREFIX=~/.local/share/@NAME@/wine wineserver -k` ends it.
+- **To see what Wine says:** start it from a terminal with `WINEDEBUG=` in front; the messages are then
+  in `wine.log` in the game's folder.
+
+## Licenses
+
+- The script, the Nix files and this text: [MIT](LICENSE).
+- The game and its pictures, including the one in `icon.png`: © @OWNER@. This project has nothing to do
+  with them. Please don't upload the game here or ask for it in the issues.
+#{dxvk
+- DXVK: [zlib license](https://github.com/doitsujin/dxvk/blob/master/LICENSE), by its authors.
+#}
+#{font
+- The font in `fonts`: made from Liberation Sans Bold, © Red Hat, under the
+  [SIL Open Font License](fonts/LICENSE).
+#}
+
+`./make-zip "@ARCHIVE@"` packs this project together with the game into a zip in `dist/`, or in the
+folder you name behind it, for your own computers (needs `zip` and `7z`).

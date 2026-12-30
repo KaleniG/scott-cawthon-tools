@@ -1,0 +1,6 @@
+# provisional and final icons of the Windows games: icons-wine.sh
+cd ~/.cache/scott; export PATH=$PWD/tools/bin:$PATH; O=~/Projects/scott-cawthon-tools/icons
+declare -A M=([legacy-of-flan-2]=legacy-of-flan-2-flans-online [legacy-of-flan-3]=legacy-of-flan-3-storm-of-hades [legacy-of-flan-arena]=legacy-of-flan-online-arena-v9 [eight-bit-rpg-creator]=8-bit-rpg-creator [the-pilgrims-progress]=the-pilgrims-progress-the-video-game [the-pilgrims-progress-demo]=the-pilgrims-progress-the-video-game-demo [moon]=m-o-o-n [bogart-2]=bogart-2-return-of-bogart [sigfreid-the-dark-elf]=the-misadventures-of-sigfreid-the-dark-elf-on-tuesday-night [legend-of-white-whale]=the-legend-of-white-whale [metroid-ripped-worlds]=metroid-ripped-worlds-full-version [metroid-ripped-worlds-demo]=metroid-ripped-worlds)
+for n in $(python3 -c "import sys,os; sys.path.insert(0,os.path.expanduser('~/Projects/scott-cawthon-tools')); import games_wine; print(*[g['name'] for g in games_wine.GAMES])"); do i=${M[$n]:-$n}
+ f=$(for D in icons/$i/i icons/$i; do ls $D/*256x256x32.png 2>/dev/null; done | head -1)
+ if [ -n "$f" ]; then cp "$f" $O/$n.png; elif [ ! -f $O/$n.png ]; then magick best/$i.png -filter point -resize 256x256 $O/$n.png; echo "small $n"; fi; done

@@ -1,0 +1,127 @@
+{ lib
+, stdenv
+#{dxvk
+, fetchurl
+#}
+, makeWrapper
+, makeDesktopItem
+, copyDesktopItems
+, winePackages
+  # Not called "wine", or callPackage would fill in the stable 11.0.
+, winePackage ? (if lib.versionAtLeast winePackages.stable.version "11.21" then winePackages.stable else winePackages.unstable)
+, coreutils
+, findutils
+, gnugrep
+, gnused
+#{bars
+, libx11
+#}
+#{inno
+, innoextract
+#}
+, libnotify
+, p7zip
+, util-linux
+#{xdo
+, xdotool
+#}
+#{ownx
+, xwayland
+#}
+#{server
+, bash
+, iproute2
+#}
+  # Where the game is kept, e.g. "$HOME/Games/@FOLDER@".
+  # null: ~/.local/share/@NAME@
+, gameFolder ? null
+}:
+
+let
+#{dxvk
+  # Only its d3d9.dll, for 32-bit programs
+  dxvk = fetchurl {
+    url = "https://github.com/doitsujin/dxvk/releases/download/v2.7.1/dxvk-2.7.1.tar.gz";
+    hash = "@DXVKHASH@";
+  };
+
+#}
+  wrapperArgs = [
+    "--set" "@VAR@_PACKAGED" "1"
+    "--prefix" "PATH" ":" (lib.makeBinPath [
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux@EXTRAPATH@
+    ])
+  ] ++ lib.optionals (gameFolder != null) [
+    # Double quotes, so that $HOME in it works.
+    "--run" ''export @VAR@_DIR="''${@VAR@_DIR:-${gameFolder}}"''
+  ];
+in
+stdenv.mkDerivation {
+  pname = "@NAME@";
+  version = "1.0.0";
+
+  src = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [ ./@NAME@ ./icon.png@EXTRASRC@ ];
+  };
+
+  nativeBuildInputs = [ makeWrapper copyDesktopItems ];
+#{bars
+  buildInputs = [ libx11 ];
+#}
+  dontConfigure = true;
+#{bars
+  buildPhase = ''
+    runHook preBuild
+    $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    runHook postBuild
+  '';
+#}
+#{no-bars
+  dontBuild = true;
+#}
+
+  desktopItems = [
+    (makeDesktopItem {
+      name = "@NAME@";
+      desktopName = @NIXTITLE@;
+      comment = @NIXCOMMENT@;
+      exec = "@NAME@";
+      icon = "@NAME@";
+      categories = [ "Game" ];
+      startupWMClass = "@DESKTOPCLASS@";
+#{kliktopia
+      actions.online = { name = "Play Online (Kliktopia)"; exec = "@NAME@ online"; };
+#}
+    })
+  ];
+
+  installPhase = ''
+    runHook preInstall
+    install -Dm755 @NAME@ $out/bin/@NAME@
+    install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/@NAME@.png
+#{dxvk
+    mkdir -p $out/share/@NAME@
+    tar -xzf ${dxvk} -C $out/share/@NAME@ --strip-components=2 dxvk-2.7.1/x32/d3d9.dll
+#}
+#{bars
+    install -Dm755 bars $out/libexec/@NAME@/bars
+#}
+#{font
+    install -Dm644 -t $out/share/@NAME@/fonts fonts/*
+#}
+    runHook postInstall
+  '';
+
+  postFixup = ''
+    wrapProgram $out/bin/@NAME@ ${lib.escapeShellArgs wrapperArgs}@EXTRAWRAP@
+  '';
+
+  meta = {
+    description = "Setup and launcher for @METATITLE@ (@YEAR@) with Wine; the game itself is not included";
+    homepage = "https://github.com/KaleniG/@NAME@";
+    license = lib.licenses.mit;
+    mainProgram = "@NAME@";
+    platforms = [ "x86_64-linux" ];
+  };
+}

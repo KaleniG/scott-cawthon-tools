@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Packs this folder into @TITLE@.zip, with the original game, unpacked, in the folder
+# Game, for playing on another computer of yours:
+#   ./make-zip "@APK@"@ZIPMORE@ [FOLDER FOR THE ZIP]
+set -euo pipefail
+
+title=@QZIPTITLE@
+here="$(cd "$(dirname "$0")" && pwd)"
+to="$here/dist"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/Game" "$work/nix"
+found=""
+
+for file in "$@"; do
+  if [ -d "$file" ]; then to="$(cd "$file" && pwd)"; continue; fi
+  # Only the original game, unchanged; nothing else ends up in there by accident.
+#{iphone
+  # The Android app is made new each time, so it has no checksum
+  if [ "$(basename "$file")" = @QAPK@ ]; then cp "$file" "$work/Game/"; found=yes; continue; fi
+#}
+  case "$(sha256sum "$file" | cut -d' ' -f1)" in
+#{android
+    @APKSHA@) cp "$file" "$work/Game/"@QAPK@ ;;
+#}
+#{iphone
+    @IPASHA@) cp "$file" "$work/Game/"@QIPA@ ;;
+#}
+    *) echo "make-zip: $file is not the original game" >&2; exit 1 ;;
+  esac
+  found=yes
+done
+[ -n "$found" ] || { echo @QZIPUSAGE@ >&2; exit 2; }
+chmod -R u+rwX,go+rX "$work/Game"
+
+cd "$here"
+cp README.md LICENSE @NAME@ icon.png package.nix flake.nix flake.lock make-zip "$work/"
+cp nix/module.nix "$work/nix/"
+cp -r android "$work/"
+#{iphone
+cp ipa2apk.py "$work/"
+#}
+mkdir -p "$to"
+rm -f "$to/$title.zip"
+(cd "$work" && zip -qr9 "$to/$title.zip" .)
+echo "$to/$title.zip"
