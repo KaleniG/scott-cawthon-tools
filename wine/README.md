@@ -130,12 +130,23 @@ Not tested here.
 ## Playing
 
 @CONTROLS@
+#{window
+
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click the game in the app menu, or run `@NAME@ play` or `@NAME@ window`. The game's picture only has 320x240 points. The window shows it at twice that size, without black bars; for another size, put it behind, for example `@NAME@ window 960x720`. The window needs a desktop with Wayland.
+#}
 
 All commands:
 
 ```
+#{window
+@NAME@                  start the game; asks whether to use full screen or a window
+@NAME@ play             start it in full screen
+@NAME@ window [SIZE]    start it in a window, @SMALL@ if you don't say how large
+#}
+#{no-window
 #{no-server
 @NAME@                  start the game
+#}
 #}
 #{server
 @NAME@                  play alone, with a server of its own
@@ -200,6 +211,10 @@ elsewhere, `install` downloads it.
 #{bars
 
 **The black bars.** White pieces of the game's window can stay beside the picture. `bars.c`, a small program, paints them black a few times while the game starts.
+#}
+#{window
+
+**The small window.** The game itself only knows full screen. For the window, it gets an X server of its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
 #}
 #{left
 

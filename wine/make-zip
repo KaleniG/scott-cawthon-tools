@@ -44,6 +44,9 @@ cp nix/module.nix "$work/zip/nix/"
 #{bars
 cp bars.c "$work/zip/"
 #}
+#{window
+cp frame.c "$work/zip/"
+#}
 #{font
 cp -r fonts "$work/zip/"
 #}

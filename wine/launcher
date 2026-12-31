@@ -59,12 +59,24 @@ dxvk_sha256="@DXVKSHA@"
 bars="${@VAR@_BARS:-$data/bars}" # a small program, see clean_bars
 
 #}
+#{window
+window="" # the size of the small window; empty: full screen
+frame="${@VAR@_FRAME:-$data/frame.so}" # changes the frame of that window, see frame.c
+
+#}
 usage() {
   cat <<'USAGE'
 Usage: @NAME@ [command]
 
+#{window
+  choose             ask whether to start it in full screen or in a window (default)
+  play               start it in full screen
+  window [SIZE]      start it in a window; SIZE is @SMALL@ if you don't say
+#}
+#{no-window
 #{no-server
   play               start the game (default)
+#}
 #}
 #{server
   play               play alone, with a server of its own on this PC (default)
@@ -235,6 +247,11 @@ cmd_install() {
     gcc -O2 -o "$bars" "$here/bars.c" -lX11 2>/dev/null || echo "Note: bars.c could not be compiled, so white pieces can stay beside the picture." >&2
   fi
 #}
+#{window
+  if [ ! -f "$frame" ] && command -v gcc >/dev/null; then
+    gcc -O2 -shared -fPIC -o "$frame" "$here/frame.c" -ldl 2>/dev/null || echo "Note: frame.c could not be compiled, so the small window will not have the game's name." >&2
+  fi
+#}
 #{copy
   # Over what is there, so that progress saved next to the game stays
   mkdir -p "$game"
@@ -366,6 +383,35 @@ start_screen() { # sets DISPLAY, screen_pid, and the size of that screen
   unset XAUTHORITY
 }
 
+#}
+#{window
+# For the small window, the game gets an X server of its own, which is that window. The game
+# switches it to a small screen, and Wine enlarges the picture to exactly the size of the window.
+start_window() { # sets DISPLAY and screen_pid
+  local number preload=""
+  if [ -z "${WAYLAND_DISPLAY:-}" ]; then die "the small window needs a desktop with Wayland"; fi
+  need Xwayland
+  # Whatever is left of Wine from the last game would still use the other screen
+  "$WINESERVER" -k 9>&- || true
+  # LD_PRELOAD has no way to write a path with these in it
+  case "$frame" in *[\ :]*) ;; *) if [ -f "$frame" ]; then preload="$frame"; fi ;; esac
+  exec 7> "$data/screen"
+  env ${preload:+"LD_PRELOAD=$preload"} FRAME_TITLE="$title" FRAME_APP="$name" \
+    Xwayland -displayfd 7 -geometry "$window" -decorate >/dev/null 2>&1 9>&- &
+  screen_pid=$!
+  exec 7>&-
+  for _ in {1..50}; do
+    number="$(cat "$data/screen")"
+    if [ -n "$number" ]; then break; fi
+    sleep 0.1
+  done
+  if [ -z "$number" ]; then kill "$screen_pid" 2>/dev/null || true; die "the small window could not be opened"; fi
+  export DISPLAY=":$number"
+  unset XAUTHORITY
+}
+
+#}
+#{watch
 # There is no desktop in that X server, so this does what the game needs of one: it gives the
 # game's window the keyboard@ANDMOVE@.
 watch_window() {
@@ -445,6 +491,16 @@ cmd_play() { # alone | online
   flock -n 9 || die "the game is already open"
   # Nothing of Wine may keep that lock, some of it stays for a while: 9>&-
   wine_settings
+#{window
+  local screen_pid=""
+  if [ -n "$window" ]; then
+    start_window
+    watch_window 9>&- &
+  else
+    clean_bars 9>&- &
+  fi
+  helpers+=($!)
+#}
 #{ownx
   local screen_pid screen_width screen_height
   start_screen
@@ -455,8 +511,10 @@ cmd_play() { # alone | online
   helpers+=($!)
 #}
 #{bars
+#{no-window
   clean_bars 9>&- &
   helpers+=($!)
+#}
 #}
   cd "$game/$(dirname "$program")"
   file="${program##*/}"
@@ -479,11 +537,29 @@ cmd_play() { # alone | online
   "$WINE" "$file"@ARGS@ >"$data/wine.log" 2>&1 9>&- || true
 #}
   for helper in "${helpers[@]}"; do kill "$helper" 2>/dev/null || true; done
-#{ownx
+#{watch
   if [ -n "$screen_pid" ]; then "$WINESERVER" -k 9>&- || true; kill "$screen_pid" 2>/dev/null || true; fi
 #}
 }
 
+#{window
+# What the app menu starts
+cmd_choose() {
+  local answer="" result=0
+  if command -v zenity >/dev/null; then
+    answer="$(zenity --question --title="$title" --icon="$name" \
+      --text="How do you want to play?" --ok-label="Full Screen" --cancel-label="Cancel" \
+      --extra-button="Small Window" 2>/dev/null)" || result=$?
+    if [ "$answer" = "Small Window" ]; then
+      window="@SMALL@"
+    elif [ "$result" = 1 ]; then
+      return
+    fi # anything else: full screen, also if the question didn't work
+  fi
+  cmd_play
+}
+
+#}
 cmd_menu() {
   [ -z "${@VAR@_PACKAGED:-}" ] || die "the package already added it to the app menu"
   local share="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -497,10 +573,21 @@ cmd_menu() {
 Type=Application
 Name=$title
 Comment=@COMMENT@
-Exec="$data/$name"
+Exec="$data/$name"@CHOOSE@
 Icon=$name
 Categories=Game;
 StartupWMClass=@DESKTOPCLASS@
+#{window
+Actions=full;window;
+
+[Desktop Action full]
+Name=Play in Full Screen
+Exec="$data/$name" play
+
+[Desktop Action window]
+Name=Play in a Small Window
+Exec="$data/$name" window
+#}
 #{kliktopia
 Actions=online;
 
@@ -518,8 +605,20 @@ cmd_status() {
   echo "Wine : $("$WINE" --version 2>/dev/null || echo 'not installed')"
 }
 
+#{window
+case "${1:-choose}" in
+  choose) cmd_choose ;;
+  play) cmd_play ;;
+  window)
+    window="${2:-@SMALL@}"
+    [[ "$window" =~ ^[0-9]+x[0-9]+$ ]] || die "the size should look like @SMALL@"
+    cmd_play
+    ;;
+#}
+#{no-window
 case "${1:-play}" in
   play) cmd_play @DEFAULTMODE@ ;;
+#}
 #{kliktopia
   online) cmd_play online ;;
 #}

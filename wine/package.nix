@@ -31,6 +31,10 @@
 #{ownx
 , xwayland
 #}
+#{window
+, xwayland
+, zenity
+#}
 #{server
 , bash
 , iproute2
@@ -77,6 +81,9 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+#{window
+    $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
+#}
     runHook postBuild
   '';
 #}
@@ -89,10 +96,14 @@ stdenv.mkDerivation {
       name = "@NAME@";
       desktopName = @NIXTITLE@;
       comment = @NIXCOMMENT@;
-      exec = "@NAME@";
+      exec = "@NAME@@CHOOSE@";
       icon = "@NAME@";
       categories = [ "Game" ];
       startupWMClass = "@DESKTOPCLASS@";
+#{window
+      actions.full = { name = "Play in Full Screen"; exec = "@NAME@ play"; };
+      actions.window = { name = "Play in a Small Window"; exec = "@NAME@ window"; };
+#}
 #{kliktopia
       actions.online = { name = "Play Online (Kliktopia)"; exec = "@NAME@ online"; };
 #}
@@ -109,6 +120,9 @@ stdenv.mkDerivation {
 #}
 #{bars
     install -Dm755 bars $out/libexec/@NAME@/bars
+#{window
+    install -Dm755 frame.so $out/libexec/@NAME@/frame.so
+#}
 #}
 #{font
     install -Dm644 -t $out/share/@NAME@/fonts fonts/*
