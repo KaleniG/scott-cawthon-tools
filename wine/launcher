@@ -67,6 +67,9 @@ follow="${@VAR@_HELPER:-$data/helper}" # start.exe and mouse.dll, see the folder
 window="" # the size of the small window; empty: full screen
 frame="${@VAR@_FRAME:-$data/frame.so}" # changes the frame of that window, see frame.c
 #}
+#{native
+fit="${@VAR@_FIT:-$data/fit.so}" # the same for full screen, see fit.c
+#}
 #{cover
 cover="${@VAR@_COVER:-$data/cover}" # keeps the screen black while the game starts, see cover.c
 
@@ -185,6 +188,9 @@ wine_settings() {
   local file="$data/settings.reg" wanted
   # With EmulateModeset, Wine enlarges the picture of games that want a small screen, instead
   # of changing the resolution of the real one (Wine 10 and newer).
+#{one-thread
+  # With "csmt", Wine draws in a thread of its own, and waits for it forever when this game is left.
+#}
 #{follow
   # Without GrabPointer, the mouse stays free; otherwise, it is stuck as soon as the game hides it.
 #}
@@ -196,6 +202,11 @@ wine_settings() {
 "GrabPointer"="N"
 #}
 
+#{one-thread
+[HKEY_CURRENT_USER\Software\Wine\Direct3D]
+"csmt"=dword:00000000
+
+#}
 [HKEY_CURRENT_USER\Software\Wine\WineDbg]
 "ShowCrashDialog"=dword:00000000'
   if [ "$(cat "$file" 2>/dev/null)" != "$wanted" ]; then
@@ -275,6 +286,11 @@ cmd_install() {
 #{window
   if [ ! -f "$frame" ] && command -v gcc >/dev/null; then
     gcc -O2 -shared -fPIC -o "$frame" "$here/frame.c" -ldl 2>/dev/null || echo "Note: frame.c could not be compiled, so the small window will not have the game's name." >&2
+  fi
+#}
+#{native
+  if [ ! -f "$fit" ] && command -v gcc >/dev/null; then
+    gcc -O2 -shared -fPIC -o "$fit" "$here/fit.c" -ldl 2>/dev/null || echo "Note: fit.c could not be compiled, so in full screen, what the game shows while it fades is small and in a corner." >&2
   fi
 #}
 #{cover
@@ -426,8 +442,17 @@ start_window() { # sets DISPLAY and screen_pid
   # LD_PRELOAD has no way to write a path with these in it
   case "$frame" in *[\ :]*) ;; *) if [ -f "$frame" ]; then preload="$frame"; fi ;; esac
   exec 7> "$data/screen"
+#{native
+  local kind=-decorate
+  if [ -n "${FRAME_PICTURE:-}" ]; then kind=-fullscreen preload="$fit"; fi
+#}
   env ${preload:+"LD_PRELOAD=$preload"} FRAME_TITLE="$title" FRAME_APP="$name" \
+#{native
+    Xwayland -displayfd 7 -geometry "$window" "$kind" >/dev/null 2>&1 9>&- &
+#}
+#{no-native
     Xwayland -displayfd 7 -geometry "$window" -decorate >/dev/null 2>&1 9>&- &
+#}
   screen_pid=$!
   exec 7>&-
   for _ in {1..50}; do
@@ -535,6 +560,16 @@ cmd_play() { # alone | online
     helpers+=($!)
     watch_window 9>&- &
   elif [ -n "$window" ]; then
+#}
+#{native
+  # When the game fades from one screen to the next, Wine doesn't enlarge what it draws, and that
+  # would appear small in a corner. So for full screen, the game gets an X server as small as its
+  # picture, too, and the desktop enlarges all of that.
+  if [ -z "$window" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -f "$fit" ] && [[ "$fit" != *[\ :]* ]] &&
+    command -v Xwayland >/dev/null; then
+    window="@SMALL@"
+    export FRAME_PICTURE="$window"
+  fi
 #}
 #{no-own-full
   if [ -n "$window" ]; then

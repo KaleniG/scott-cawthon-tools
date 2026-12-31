@@ -59,6 +59,7 @@ def make(g):
     if "bars" in flags and "steady" not in flags: flags.add("cover") # steady: starts without flickering
     if "window" not in flags: flags.add("no-window")
     if "follow" not in flags: flags.add("no-follow")
+    if "native" not in flags: flags.add("no-native")
     if "own-full" not in flags: flags.add("no-own-full")
     if flags & {"window", "ownx"}: flags.add("watch")
     if flags & {"bars", "left"}: flags.add("small")
@@ -97,9 +98,9 @@ def make(g):
         QWMCLASS=q(g.get("wmclass", program.split("/")[-1].lower())), NIXWMCLASS=nixq(g.get("wmclass", program.split("/")[-1].lower())),
         DESKTOPCLASS=name if "rename" in flags else g.get("wmclass", program.split("/")[-1].lower()), DEFAULTMODE=g.get("mode_default", "alone"), QONLINE=q(g.get("online", "")), SEARCHMORE=q("|" + name) if "rename" in flags else "",
         ARGS=" " + g["args"] if g.get("args") else "", COMMENT=g["comment"], NIXCOMMENT=nixq(g["comment"]),
-        EXTRACOPY=(' "$here/fonts"' if "font" in flags else "") + (' "$here/bars.c"' if "bars" in flags else "") + (' "$here/frame.c"' if "window" in flags else "") + (' "$here/cover.c"' if "cover" in flags else "") + (' "$here/mouse"' if "follow" in flags else ""),
-        EXTRAPATH="".join(" " + x for x in extra), EXTRASRC=(" ./fonts" if "font" in flags else "") + (" ./bars.c" if "bars" in flags else "") + (" ./frame.c" if "window" in flags else "") + (" ./cover.c" if "cover" in flags else "") + (" ./mouse" if "follow" in flags else ""),
-        EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else "") + (f" --set {var}_FRAME $out/libexec/{name}/frame.so" if "window" in flags else "") + (f" --set {var}_COVER $out/libexec/{name}/cover" if "cover" in flags else "") + (f" --set {var}_HELPER ${{helper}}" if "follow" in flags else ""), EXTRALIBS=" libxrandr" if "cover" in flags else "", ALONE=" ${screen_pid:+alone}" if "watch" in flags else "", SMALL=g.get("small", "640x480"), WINDOWTEXT=g.get("windowtext", ""), CHOOSE=" choose" if "window" in flags else "",
+        EXTRACOPY=(' "$here/fonts"' if "font" in flags else "") + (' "$here/bars.c"' if "bars" in flags else "") + (' "$here/frame.c"' if "window" in flags else "") + (' "$here/cover.c"' if "cover" in flags else "") + (' "$here/fit.c"' if "native" in flags else "") + (' "$here/mouse"' if "follow" in flags else ""),
+        EXTRAPATH="".join(" " + x for x in extra), EXTRASRC=(" ./fonts" if "font" in flags else "") + (" ./bars.c" if "bars" in flags else "") + (" ./frame.c" if "window" in flags else "") + (" ./cover.c" if "cover" in flags else "") + (" ./fit.c" if "native" in flags else "") + (" ./mouse" if "follow" in flags else ""),
+        EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else "") + (f" --set {var}_FRAME $out/libexec/{name}/frame.so" if "window" in flags else "") + (f" --set {var}_FIT $out/libexec/{name}/fit.so" if "native" in flags else "") + (f" --set {var}_COVER $out/libexec/{name}/cover" if "cover" in flags else "") + (f" --set {var}_HELPER ${{helper}}" if "follow" in flags else ""), EXTRALIBS=" libxrandr" if "cover" in flags else "", ALONE=" ${screen_pid:+alone}" if "watch" in flags else "", SMALL=g.get("small", "640x480"), WINDOWTEXT=g.get("windowtext", ""), CHOOSE=" choose" if "window" in flags else "",
         QZIPTITLE=q(title.replace(":", "").replace("/", "-").replace("™", "")), QZIPUSAGE="'Usage: ./make-zip " + q(archive).replace("'", "'\\''") + "|Game [FOLDER]'",
         ADDS="\n".join(f"add {s} {q(n)}" for s, n in files),
         ANDMOVE=" and moves it to the middle" if "moving" in flags else "",
@@ -127,6 +128,7 @@ def make(g):
     if "bars" in flags: put("bars.c", T("bars.c"))
     if "window" in flags: put("frame.c", T("frame.c"))
     if "cover" in flags: put("cover.c", T("cover.c"))
+    if "native" in flags: put("fit.c", T("fit.c"))
     if "follow" in flags:
         os.makedirs(out + "/mouse", exist_ok=True)
         for n in ("start.c", "mouse.c"): put("mouse/" + n, T("mouse/" + n))

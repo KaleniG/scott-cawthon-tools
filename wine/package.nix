@@ -103,6 +103,9 @@ stdenv.mkDerivation {
 #{window
     $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
 #}
+#{native
+    $CC -O2 -Wall -Wextra -shared -fPIC -o fit.so fit.c -ldl
+#}
 #{cover
     $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
 #}
@@ -144,6 +147,9 @@ stdenv.mkDerivation {
     install -Dm755 bars $out/libexec/@NAME@/bars
 #{window
     install -Dm755 frame.so $out/libexec/@NAME@/frame.so
+#}
+#{native
+    install -Dm755 fit.so $out/libexec/@NAME@/fit.so
 #}
 #{cover
     install -Dm755 cover $out/libexec/@NAME@/cover

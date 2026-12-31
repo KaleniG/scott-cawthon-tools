@@ -213,6 +213,14 @@ elsewhere, `install` downloads it.
 
 **Kliktopia.** The people of [kliktopia.org](https://kliktopia.org) changed a copy of the game so that it connects to their server, and that is what `online` starts. It really connects to the internet: others can see the name you choose and what you write.
 #}
+#{native
+
+**Fading.** While the game fades from one screen to the next, it draws in another way, which Wine doesn't enlarge; that appeared small in the upper left corner. So on a desktop with Wayland, the game gets an X server of its own (`Xwayland`) also in full screen. It is exactly as large as the game's picture, so Wine has nothing to enlarge, and the desktop enlarges all of it. `fit.c` sees to it that the picture keeps its shape.
+#}
+#{one-thread
+
+**Leaving the game.** Wine draws in a thread of its own and waited for it forever when the game was left, so the game kept running, without a window. With Wine's setting `csmt` turned off, it ends.
+#}
 #{bars
 
 **The black bars.** White pieces of the game's window can stay beside the picture. `bars.c`, a small program, paints them black a few times while the game starts.
