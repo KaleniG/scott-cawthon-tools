@@ -526,7 +526,7 @@ cmd_play() { # alone | online
 #}
 #{cover
   if [ -x "$cover" ] && [ -x "$bars" ]; then
-    "$cover" "$wmclass" "$bars" @MODEW@ @MODEH@ >/dev/null 2>&1 9>&- &
+    "$cover" "$wmclass" "$bars" @MODEW@ @MODEH@@ALONE@ >/dev/null 2>&1 9>&- &
     helpers+=($!)
   fi
 #}

@@ -132,7 +132,7 @@ Not tested here.
 @CONTROLS@
 #{window
 
-**Full screen or a small window:** the game asks when it starts. To skip the question, right-click the game in the app menu, or run `@NAME@ play` or `@NAME@ window`. The game's picture only has 320x240 points. The window shows it at twice that size, without black bars; for another size, put it behind, for example `@NAME@ window 960x720`. The window needs a desktop with Wayland.
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click the game in the app menu, or run `@NAME@ play` or `@NAME@ window`. @WINDOWTEXT@ The window needs a desktop with Wayland.
 #}
 
 All commands:
