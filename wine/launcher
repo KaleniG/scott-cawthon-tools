@@ -597,10 +597,18 @@ cmd_play() { # alone | online
 #}
 #}
 #{cover
+#{bars
   if [ -x "$cover" ] && [ -x "$bars" ]; then
     "$cover" "$wmclass" "$bars" @MODEW@ @MODEH@@ALONE@ >/dev/null 2>&1 9>&- &
     helpers+=($!)
   fi
+#}
+#{no-bars
+  if [ -x "$cover" ]; then
+    "$cover" "$wmclass" - @MODEW@ @MODEH@@ALONE@ >/dev/null 2>&1 9>&- &
+    helpers+=($!)
+  fi
+#}
 #}
   cd "$game/$(dirname "$program")"
   file="${program##*/}"

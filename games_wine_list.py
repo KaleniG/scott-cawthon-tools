@@ -23,7 +23,7 @@ G("five-nights-at-freddys-2-demo", FNAF + " 2 Demo", 2014, "FiveNightsAtFreddys2
 G("five-nights-at-freddys-3", FNAF + " 3", 2015, "FiveNightsAtFreddys3", FNAF + " 3", FNAF + " 3.exe", "Thirty years later, in a horror attraction",
   "*Five Nights at Freddy's 3* (2015) by Scott Cawthon is the third part of the horror series: a haunted attraction built from the remains of the pizzerias. " + FN, MOUSE + QUIT, ["dxvk", "fullwin"]),
 G("five-nights-at-freddys-3-troll-game", FNAF + " 3 Troll Game", 2015, "FiveNightsAtFreddys3TrollGame", FNAF + " 3 Troll Game", FNAF + " 3 Troll Game.exe", "A joke on everybody who waited for the third part",
-  "Before *Five Nights at Freddy's 3* came out in 2015, Scott Cawthon published this joke that pretends to be the game.", "It is played with the mouse and the keyboard." + QUIT, ["left"], mode=(1280, 800)),
+  "Before *Five Nights at Freddy's 3* came out in 2015, Scott Cawthon published this joke that pretends to be the game.", "It is played with the mouse and the keyboard." + QUIT, ["left", "rename"], mode=(1280, 800), wmclass="stdrt.exe"),
 G("five-nights-at-freddys-4", FNAF + " 4", 2015, "FiveNightsAtFreddys4", FNAF + " 4", FNAF + " 4.exe", "This time, they come to your bedroom",
   "*Five Nights at Freddy's 4* (2015) by Scott Cawthon is the fourth part of the horror series: a child in its bedroom listens for what is behind the doors. " + FN, "It is played with the mouse; hold Shift to close a door." + QUIT, ["fullwin"]),
 G("five-nights-at-freddys-4-demo", FNAF + " 4 Demo", 2015, "FiveNightsAtFreddys4Demo", FNAF + " 4 Demo", FNAF + " 4 Demo.exe", "The demo of the fourth part",

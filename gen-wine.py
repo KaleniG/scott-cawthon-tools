@@ -56,7 +56,8 @@ def make(g):
     if flags & {"left", "small-window"}: flags.add("moving")
     if "server" not in flags: flags.add("no-server")
     if "bars" not in flags: flags.add("no-bars")
-    if "bars" in flags and "steady" not in flags: flags.add("cover") # steady: starts without flickering
+    if flags & {"bars", "left"} and "steady" not in flags: flags.add("cover") # steady: starts without flickering
+    flags.add("built" if flags & {"bars", "cover"} else "no-built")
     if "window" not in flags: flags.add("no-window")
     if "follow" not in flags: flags.add("no-follow")
     if "native" not in flags: flags.add("no-native")
@@ -72,14 +73,14 @@ def make(g):
     files = [(sha(f"{d}/{n}"), n) for n in names]
     extra = [p for f, p in (("rar", "libarchive"), ("inno", "innoextract"), ("xdo", "xdotool"), ("ownx", "xwayland"), ("window", "xwayland"), ("window", "zenity"), ("server", "bash"), ("server", "iproute2")) if f in flags]
     if kind == "setup": extra = extra
-    deb = ["libarchive-tools" if "rar" in flags else "7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "bars" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "watch" in flags else []) + (["gcc-mingw-w64-i686"] if "follow" in flags else []) + (["libxrandr-dev"] if "cover" in flags else []) + (["zenity"] if "window" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
+    deb = ["libarchive-tools" if "rar" in flags else "7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "built" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "watch" in flags else []) + (["gcc-mingw-w64-i686"] if "follow" in flags else []) + (["libxrandr-dev"] if "cover" in flags else []) + (["zenity"] if "window" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
     fed = [{"libarchive-tools": "bsdtar", "xwayland": "xorg-x11-server-Xwayland", "mesa-vulkan-drivers:i386": "mesa-vulkan-drivers.i686", "iproute2": "iproute", "libx11-dev": "libX11-devel", "gcc-mingw-w64-i686": "mingw32-gcc", "libxrandr-dev": "libXrandr-devel"}.get(x, x) for x in deb]
     arch = [{"libarchive-tools": "libarchive", "xwayland": "xorg-xwayland", "mesa-vulkan-drivers:i386": "lib32-vulkan-icd-loader", "libx11-dev": "libx11", "gcc-mingw-w64-i686": "mingw-w64-gcc", "libxrandr-dev": "libxrandr"}.get(x, x) for x in deb]
     other = "`bsdtar` for the archive" if "rar" in flags else "`7z` (or `bsdtar`) for the archive" if "archived" in flags else "`7z`"
     if "archived" not in flags:
         deb, fed, arch = ([x for x in l if x != "7zip"] for l in (deb, fed, arch))
         other = ""
-    more = {"xdo": "`xdotool`", "bars": "`gcc` with the headers of X11", "inno": "`innoextract`", "watch": "`Xwayland`", "window": "`zenity`", "follow": "`i686-w64-mingw32-gcc`", "dxvk": "a 32-bit Vulkan driver", "server": "`ip` (iproute2)"}
+    more = {"xdo": "`xdotool`", "built": "`gcc` with the headers of X11", "inno": "`innoextract`", "watch": "`Xwayland`", "window": "`zenity`", "follow": "`i686-w64-mingw32-gcc`", "dxvk": "a 32-bit Vulkan driver", "server": "`ip` (iproute2)"}
     other = ", ".join([x for x in [other] if x] + [t for f, t in more.items() if f in flags]) or "nothing else"
     size = sum(os.path.getsize(f"{d}/{n}") for n in names)
     program = g["exe"]

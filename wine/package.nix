@@ -13,7 +13,7 @@
 , findutils
 , gnugrep
 , gnused
-#{bars
+#{built
 , libx11
 #}
 #{cover
@@ -92,14 +92,16 @@ stdenv.mkDerivation {
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
-#{bars
+#{built
   buildInputs = [ libx11@EXTRALIBS@ ];
 #}
   dontConfigure = true;
-#{bars
+#{built
   buildPhase = ''
     runHook preBuild
+#{bars
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+#}
 #{window
     $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
 #}
@@ -112,7 +114,7 @@ stdenv.mkDerivation {
     runHook postBuild
   '';
 #}
-#{no-bars
+#{no-built
   dontBuild = true;
 #}
 
@@ -143,8 +145,10 @@ stdenv.mkDerivation {
     mkdir -p $out/share/@NAME@
     tar -xzf ${dxvk} -C $out/share/@NAME@ --strip-components=2 dxvk-2.7.1/x32/d3d9.dll
 #}
+#{built
 #{bars
     install -Dm755 bars $out/libexec/@NAME@/bars
+#}
 #{window
     install -Dm755 frame.so $out/libexec/@NAME@/frame.so
 #}
