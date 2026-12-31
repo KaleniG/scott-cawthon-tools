@@ -18,13 +18,14 @@ k elemage F-elemage.png 640x640+270+20 "-brightness-contrast 15x25"; k stellar-g
 k legacy-of-flan F-lof1.png 184x184+963+352; k the-fifth-paradox F-paradox.png 330x330+260+555; k the-pilgrims-progress F-pp.png 260x260+540+540; k the-pilgrims-progress-demo F-pp.png 260x260+540+540
 # demos and editions have the same picture as the full game: tell them apart with a band
 F=$(ls /nix/store/*liberation-fonts-2.1.5/share/fonts/truetype/LiberationSans-Bold.ttf | head -1)
-top() { magick "$2" -resize 256x256! -fill "$4" -draw 'rectangle 0,0 255,51' -font "$F" -pointsize 38 -fill white -gravity north -annotate +0+5 "$3" -strip $O/$1.png; }
+# for pictures with a number at the bottom right: moved up, so that it stays above the band
+raised() { magick "$2" -resize 256x256! -crop 256x204+0+52 +repage r.png; magick -size 256x256 xc:black r.png -composite r.png; band "$1" r.png "$3" "$4"; }
 band() { magick "$2" -resize 256x256! -fill "$4" -draw 'rectangle 0,204 255,255' -font "$F" -pointsize ${5:-38} -fill white -gravity south -annotate +0+5 "$3" -strip $O/$1.png; }
 own() { ls ~/.cache/scott/icons/$1/i/*256x256x32.png ~/.cache/scott/icons/$1/*256x256x32.png 2>/dev/null | head -1; }
 band five-nights-at-freddys-demo "$(own five-nights-at-freddys-demo)" DEMO '#8c1f12'
-top five-nights-at-freddys-2-demo "$(own five-nights-at-freddys-2-demo)" DEMO '#8c1f12'
-magick ~/.cache/scott/apkicons/"Five Nights at Freddy's 3 Demo.png" -resize 256x256 t3.png; top five-nights-at-freddys-3-demo t3.png DEMO '#5a6b14'
-top five-nights-at-freddys-3-troll-game "$(own five-nights-at-freddys-3-troll-game)" TROLL '#5a6b14'
+raised five-nights-at-freddys-2-demo "$(own five-nights-at-freddys-2-demo)" DEMO '#8c1f12'
+magick ~/.cache/scott/apkicons/"Five Nights at Freddy's 3 Demo.png" -resize 256x256 t3.png; raised five-nights-at-freddys-3-demo t3.png DEMO '#5a6b14'
+raised five-nights-at-freddys-3-troll-game "$(own five-nights-at-freddys-3-troll-game)" TROLL '#5a6b14'
 band five-nights-at-freddys-4-demo "$(own five-nights-at-freddys-4-demo)" DEMO '#8c1f12'
 band five-nights-at-freddys-4-halloween-edition "$(own five-nights-at-freddys-4-halloween-edition)" HALLOWEEN '#c8641a' 34
 band five-nights-at-freddys-sister-location-mature-audiences "$(own five-nights-at-freddys-sister-location-mature-audiences)" MATURE '#4a2a9c'
