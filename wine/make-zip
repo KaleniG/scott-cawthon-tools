@@ -47,6 +47,9 @@ cp bars.c "$work/zip/"
 #{window
 cp frame.c "$work/zip/"
 #}
+#{cover
+cp cover.c "$work/zip/"
+#}
 #{font
 cp -r fonts "$work/zip/"
 #}

@@ -216,6 +216,10 @@ elsewhere, `install` downloads it.
 
 **The small window.** The game itself only knows full screen. For the window, it gets an X server of its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
 #}
+#{cover
+
+**While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a small program, keeps the screen black until the picture is there.
+#}
 #{left
 
 **A screen of its own.** Wine draws the enlarged picture of this game at the left edge of the screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server of its own (`Xwayland`, in full screen), where it can move the window to the middle. This needs a desktop with Wayland; elsewhere, the game starts without it.

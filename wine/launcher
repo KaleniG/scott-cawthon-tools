@@ -62,6 +62,9 @@ bars="${@VAR@_BARS:-$data/bars}" # a small program, see clean_bars
 #{window
 window="" # the size of the small window; empty: full screen
 frame="${@VAR@_FRAME:-$data/frame.so}" # changes the frame of that window, see frame.c
+#}
+#{cover
+cover="${@VAR@_COVER:-$data/cover}" # keeps the screen black while the game starts, see cover.c
 
 #}
 usage() {
@@ -250,6 +253,11 @@ cmd_install() {
 #{window
   if [ ! -f "$frame" ] && command -v gcc >/dev/null; then
     gcc -O2 -shared -fPIC -o "$frame" "$here/frame.c" -ldl 2>/dev/null || echo "Note: frame.c could not be compiled, so the small window will not have the game's name." >&2
+  fi
+#}
+#{cover
+  if [ ! -x "$cover" ] && command -v gcc >/dev/null; then
+    gcc -O2 -o "$cover" "$here/cover.c" -lX11 -lXrandr 2>/dev/null || echo "Note: cover.c could not be compiled, so the screen flickers while the game starts." >&2
   fi
 #}
 #{copy
@@ -516,6 +524,12 @@ cmd_play() { # alone | online
   helpers+=($!)
 #}
 #}
+#{cover
+  if [ -x "$cover" ] && [ -x "$bars" ]; then
+    "$cover" "$wmclass" "$bars" @MODEW@ @MODEH@ >/dev/null 2>&1 9>&- &
+    helpers+=($!)
+  fi
+#}
   cd "$game/$(dirname "$program")"
   file="${program##*/}"
 #{kliktopia
@@ -547,7 +561,7 @@ cmd_play() { # alone | online
 cmd_choose() {
   local answer="" result=0
   if command -v zenity >/dev/null; then
-    answer="$(zenity --question --title="$title" --icon="$name" \
+    answer="$(zenity --question --no-wrap --title="$title" --icon="$name" \
       --text="How do you want to play?" --ok-label="Full Screen" --cancel-label="Cancel" \
       --extra-button="Small Window" 2>/dev/null)" || result=$?
     if [ "$answer" = "Small Window" ]; then

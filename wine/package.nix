@@ -16,6 +16,9 @@
 #{bars
 , libx11
 #}
+#{cover
+, libxrandr
+#}
 #{inno
 , innoextract
 #}
@@ -74,7 +77,7 @@ stdenv.mkDerivation {
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
 #{bars
-  buildInputs = [ libx11 ];
+  buildInputs = [ libx11@EXTRALIBS@ ];
 #}
   dontConfigure = true;
 #{bars
@@ -83,6 +86,9 @@ stdenv.mkDerivation {
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
 #{window
     $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
+#}
+#{cover
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
 #}
     runHook postBuild
   '';
@@ -122,6 +128,9 @@ stdenv.mkDerivation {
     install -Dm755 bars $out/libexec/@NAME@/bars
 #{window
     install -Dm755 frame.so $out/libexec/@NAME@/frame.so
+#}
+#{cover
+    install -Dm755 cover $out/libexec/@NAME@/cover
 #}
 #}
 #{font
