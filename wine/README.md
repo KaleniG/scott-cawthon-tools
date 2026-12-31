@@ -215,6 +215,9 @@ elsewhere, `install` downloads it.
 #{window
 
 **The small window.** The game itself only knows full screen. For the window, it gets an X server of its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
+#{own-full
+Full screen works the same way on a desktop with Wayland, because GNOME sometimes misses that this game draws anything, and the picture would stay black.
+#}
 #}
 #{cover
 

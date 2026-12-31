@@ -58,6 +58,7 @@ def make(g):
     if "bars" not in flags: flags.add("no-bars")
     if "bars" in flags and "steady" not in flags: flags.add("cover") # steady: starts without flickering
     if "window" not in flags: flags.add("no-window")
+    if "own-full" not in flags: flags.add("no-own-full")
     if flags & {"window", "ownx"}: flags.add("watch")
     if flags & {"bars", "left"}: flags.add("small")
     archive = g["archive"]

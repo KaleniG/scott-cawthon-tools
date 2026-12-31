@@ -501,7 +501,22 @@ cmd_play() { # alone | online
   wine_settings
 #{window
   local screen_pid=""
+#{own-full
+  # Full screen is such a window, too: on the desktop, GNOME sometimes misses that this game draws
+  # anything, and the picture stays black.
+  if [ -z "$window" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -f "$frame" ] && [[ "$frame" != *[\ :]* ]] &&
+    command -v Xwayland >/dev/null && window="$(xdotool getdisplaygeometry 2>/dev/null)"; then
+    window="${window/ /x}"
+    export FRAME_FULL=1
+    start_window
+    clean_bars 9>&- &
+    helpers+=($!)
+    watch_window 9>&- &
+  elif [ -n "$window" ]; then
+#}
+#{no-own-full
   if [ -n "$window" ]; then
+#}
     start_window
     watch_window 9>&- &
   else
