@@ -115,7 +115,7 @@ G("phantom-core", "Phantom Core", 2003, "PhantomCore", "Phantom Core", ["phantom
 G("the-fifth-paradox", "The Fifth Paradox", 2003, "TheFifthParadox", "The Fifth Paradox", ["paradox.exe", "paradox.cca", "cncs32.dll"], "A role-playing game with four friends",
   "*The Fifth Paradox* (2003) by Scott Cawthon is a role-playing game.", OLD + QUIT, ["small-window"], mode=(320, 239)),
 G("doofas", "Doofas", 1994, "Doofas", "Doofas", "Doofas.exe", "Scott Cawthon's first game",
-  "*Doofas* (1994) is the first complete game by Scott Cawthon, made with *Klik & Play*.", OLD + QUIT, ["fullwin"]),
+  "*Doofas* (1994) is the first complete game by Scott Cawthon, made with *Klik & Play*.", "It is played with the mouse: the dinosaur is where the mouse is. The left button starts the game. To get to the next level, go out where the red arrow points. Escape or Alt + F4 leaves the game.", ["fullwin", "follow"]),
 ]
 KT = "The changes for Kliktopia are by Landorf."
 KNOTES = " It also comes with the edition of [Kliktopia](https://kliktopia.org), for playing over the internet."

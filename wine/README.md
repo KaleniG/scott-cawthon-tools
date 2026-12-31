@@ -166,7 +166,12 @@ folder and, if you used `menu`, also `~/.local/share/applications/@NAME@.desktop
 
 ## How it works
 
+#{no-follow
 The game gets a Wine folder of its own. It is not changed in any way.
+#}
+#{follow
+The game gets a Wine folder of its own, and its file is not changed.
+#}
 #{setup
 
 **The setup** of the game has to run, because the game is packed in it. `install` opens it and says
@@ -230,6 +235,10 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 #{small-window
 
 **A screen of its own.** The game only has a small window of @MODEW@x@MODEH@. So the script starts it in an X server of its own (`Xwayland`), which is just as high and is shown in full screen. This needs a desktop with Wayland; elsewhere, the game opens in its small window.
+#}
+#{follow
+
+**The mouse.** The game holds the mouse in the middle of the screen and moves the dinosaur by as much as the mouse moves away from there. So the dinosaur is never where the mouse is, and with a mouse that only knows places, as in a virtual machine, it doesn't move at all. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which changes that in memory, and lets Escape close the game. The file of the game stays as it is.
 #}
 #{fullwin
 

@@ -59,6 +59,10 @@ dxvk_sha256="@DXVKSHA@"
 bars="${@VAR@_BARS:-$data/bars}" # a small program, see clean_bars
 
 #}
+#{follow
+follow="${@VAR@_HELPER:-$data/helper}" # start.exe and mouse.dll, see the folder mouse
+
+#}
 #{window
 window="" # the size of the small window; empty: full screen
 frame="${@VAR@_FRAME:-$data/frame.so}" # changes the frame of that window, see frame.c
@@ -181,10 +185,16 @@ wine_settings() {
   local file="$data/settings.reg" wanted
   # With EmulateModeset, Wine enlarges the picture of games that want a small screen, instead
   # of changing the resolution of the real one (Wine 10 and newer).
+#{follow
+  # Without GrabPointer, the mouse stays free; otherwise, it is stuck as soon as the game hides it.
+#}
   wanted='REGEDIT4
 
 [HKEY_CURRENT_USER\Software\Wine\X11 Driver]
 "EmulateModeset"="Y"
+#{follow
+"GrabPointer"="N"
+#}
 
 [HKEY_CURRENT_USER\Software\Wine\WineDbg]
 "ShowCrashDialog"=dword:00000000'
@@ -248,6 +258,18 @@ cmd_install() {
 #{bars
   if [ ! -x "$bars" ] && command -v gcc >/dev/null; then
     gcc -O2 -o "$bars" "$here/bars.c" -lX11 2>/dev/null || echo "Note: bars.c could not be compiled, so white pieces can stay beside the picture." >&2
+  fi
+#}
+#{follow
+  if [ ! -f "$follow/start.exe" ]; then
+    if command -v i686-w64-mingw32-gcc >/dev/null; then
+      mkdir -p "$follow"
+      i686-w64-mingw32-gcc -O2 -static -shared -o "$follow/mouse.dll" "$here/mouse/mouse.c" &&
+        i686-w64-mingw32-gcc -O2 -static -o "$follow/start.exe" "$here/mouse/start.c" ||
+        echo "Note: the folder mouse could not be compiled, so the dinosaur will not be where the mouse is." >&2
+    else
+      echo "Note: without i686-w64-mingw32-gcc, the dinosaur will not be where the mouse is, and Escape does nothing." >&2
+    fi
   fi
 #}
 #{window
@@ -562,8 +584,17 @@ cmd_play() { # alone | online
     "$WINE" "$file" >"$data/wine.log" 2>&1 9>&- || true
   fi
 #}
+#{follow
+  if [ -f "$follow/start.exe" ]; then
+    "$WINE" "$follow/start.exe" "$file" >"$data/wine.log" 2>&1 9>&- || true
+  else
+    "$WINE" "$file" >"$data/wine.log" 2>&1 9>&- || true
+  fi
+#}
+#{no-follow
 #{no-server
   "$WINE" "$file"@ARGS@ >"$data/wine.log" 2>&1 9>&- || true
+#}
 #}
   for helper in "${helpers[@]}"; do kill "$helper" 2>/dev/null || true; done
 #{watch

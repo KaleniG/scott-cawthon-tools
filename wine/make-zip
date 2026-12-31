@@ -50,6 +50,9 @@ cp frame.c "$work/zip/"
 #{cover
 cp cover.c "$work/zip/"
 #}
+#{follow
+cp -r mouse "$work/zip/"
+#}
 #{font
 cp -r fonts "$work/zip/"
 #}

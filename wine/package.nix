@@ -38,6 +38,9 @@
 , xwayland
 , zenity
 #}
+#{follow
+, pkgsCross
+#}
 #{server
 , bash
 , iproute2
@@ -53,6 +56,19 @@ let
   dxvk = fetchurl {
     url = "https://github.com/doitsujin/dxvk/releases/download/v2.7.1/dxvk-2.7.1.tar.gz";
     hash = "@DXVKHASH@";
+  };
+
+#}
+#{follow
+  # Two small Windows programs that are loaded with the game, see the folder mouse
+  helper = (pkgsCross.mingw-msvcrt-i686 or pkgsCross.mingw32).stdenv.mkDerivation {
+    name = "@NAME@-helper";
+    src = ./mouse;
+    buildPhase = ''
+      $CC -O2 -Wall -Wextra -static -o start.exe start.c
+      $CC -O2 -Wall -Wextra -static -shared -o mouse.dll mouse.c
+    '';
+    installPhase = "install -Dm644 -t $out start.exe mouse.dll";
   };
 
 #}
