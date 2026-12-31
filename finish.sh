@@ -17,8 +17,7 @@ while IFS='|' read -r n t <&3; do
     # Nothing is on GitHub yet: keep a single first commit
     if [ -z "${MESSAGE:-}" ] && [ "$(git rev-list --count HEAD 2>/dev/null)" = 1 ] && ! git remote | grep -q .; then amend=--amend; m="Setup and launcher for $t"
     elif git rev-parse -q --verify HEAD >/dev/null; then m="${MESSAGE:-Update from the common templates}"; else m="Setup and launcher for $t"; fi
-    git commit -q $amend -m "$m" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01RW1ihUwx3zi7iQryR5zrkn" && echo "committed $n"
+    git commit -q $amend -m "$m" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>" && echo "committed $n"
   fi
   cd ~/Projects/scott-cawthon-tools
 done 3<<< "$all"
