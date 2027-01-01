@@ -167,7 +167,14 @@ folder and, if you used `menu`, also `~/.local/share/applications/@NAME@.desktop
 ## How it works
 
 #{no-follow
+#{no-memory
 The game gets a Wine folder of its own. It is not changed in any way.
+#}
+#{memory
+The game gets a Wine folder of its own. Only one bit in the installed copy is changed, see the next paragraph.
+
+**Memory.** Windows gives old programs 2 GB of memory. With Wine, that isn't enough for all the pictures and sounds of this game, and it would crash in the middle of playing. One bit at the start of a program says that it can handle 4 GB. The script sets it before the game starts.
+#}
 #}
 #{follow
 The game gets a Wine folder of its own, and its file is not changed.

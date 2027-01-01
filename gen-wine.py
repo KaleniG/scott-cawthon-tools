@@ -61,6 +61,7 @@ def make(g):
     if "window" not in flags: flags.add("no-window")
     if "follow" not in flags: flags.add("no-follow")
     if "native" not in flags: flags.add("no-native")
+    if "memory" not in flags: flags.add("no-memory")
     if "own-full" not in flags: flags.add("no-own-full")
     if flags & {"window", "ownx"}: flags.add("watch")
     if flags & {"bars", "left"}: flags.add("small")
