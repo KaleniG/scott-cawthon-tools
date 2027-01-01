@@ -471,6 +471,8 @@ start_window() { # sets DISPLAY and screen_pid
   if [ -z "$number" ]; then kill "$screen_pid" 2>/dev/null || true; die "the small window could not be opened"; fi
   export DISPLAY=":$number"
   unset XAUTHORITY
+  # Otherwise, Wine would open the game on the desktop if somebody closes the window very early
+  unset WAYLAND_DISPLAY
 }
 
 #}
@@ -494,6 +496,10 @@ watch_window() {
   fi
 #}
   while sleep 0.3; do
+#{window
+    # Somebody closed the window, maybe before the game was there: then end whatever still starts
+    if ! kill -0 "$screen_pid" 2>/dev/null; then "$WINESERVER" -k 2>/dev/null || true; continue; fi
+#}
     windows="$(xdotool search --onlyvisible --class "$wmclass" 2>/dev/null)" || continue
     focus="$(xdotool getwindowfocus 2>/dev/null)" || focus=""
     if [ -z "$focus" ] || ! grep -qx "$focus" <<<"$windows"; then
