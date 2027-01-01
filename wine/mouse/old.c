@@ -37,13 +37,16 @@ static BOOL WINAPI leave_mouse(int x, int y) { (void)x; (void)y; return TRUE; }
 
 /* The title and the frame of the game's window are not to be seen anyway. With them, it is larger than
  * the screen, so the engine cuts something off, and the picture is not where Windows thinks. So the
- * window gets exactly the size of the picture, which is a window inside of it. */
+ * window gets exactly the size of the picture, which is a window inside of it. Some games have no
+ * frame and fill the screen; they stay as they are. */
 static BOOL WINAPI place(HWND which, HWND after, int x, int y, int width, int height, UINT how) {
+  static HWND framed;
   char kind[32] = "";
+  HWND around = GetParent(which);
+  LONG style = GetWindowLongA(around, GWL_STYLE);
   GetClassNameA(which, kind, sizeof kind);
-  if (!strcmp(kind, "CncEditClassTh") && !(how & SWP_NOSIZE)) {
-    HWND around = GetParent(which);
-    LONG style = GetWindowLongA(around, GWL_STYLE);
+  if (style & WS_THICKFRAME) framed = around;
+  if (!strcmp(kind, "CncEditClassTh") && around && around == framed && !(how & SWP_NOSIZE)) {
     SetWindowLongA(around, GWL_STYLE, style & ~(WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX));
     SetWindowPos(around, NULL, (GetSystemMetrics(SM_CXSCREEN) - width) / 2, (GetSystemMetrics(SM_CYSCREEN) - height) / 2, width, height,
                  SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
