@@ -146,7 +146,7 @@ def make(g):
         for n in ("controls.c", "holes.c"): put("controls/" + n, T("controls/" + n))
     if "follow" in flags:
         os.makedirs(out + "/mouse", exist_ok=True)
-        for n in ("start.c", "mouse.c"): put("mouse/" + n, fill(T("mouse/" + n), flags, v))
+        for n in ("start.c", "mouse.c"): put("mouse/" + n, fill(T("mouse/" + ("old.c" if n == "mouse.c" and "old-engine" in flags else n)), flags, v))
     if "font" in flags:
         os.makedirs(out + "/fonts", exist_ok=True)
         for f in os.listdir(f"{here}/fonts"): shutil.copy(f"{here}/fonts/{f}", out + "/fonts/")
