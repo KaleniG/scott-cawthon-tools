@@ -59,6 +59,7 @@ def make(g):
     if flags & {"bars", "left"} and "steady" not in flags: flags.add("cover") # steady: starts without flickering
     flags.add("built" if flags & {"bars", "cover", "window"} else "no-built")
     if "window" not in flags: flags.add("no-window")
+    if flags & {"follow", "window"}: flags.add("free-mouse")
     if "follow" not in flags: flags.add("no-follow")
     if "dinosaur" not in flags: flags.add("no-dinosaur")
     if "native" not in flags: flags.add("no-native")

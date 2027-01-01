@@ -196,11 +196,17 @@ wine_settings() {
   # and when the game hides it to draw its own, Xwayland only passes on how far it moves. A mouse that
   # only knows places, as in a virtual machine, is stuck then.
 #}
+#{window
+#{no-follow
+  # Without GrabPointer, the mouse stays free. Otherwise, Wine keeps it inside the game's picture, and
+  # in the small window, the button that closes it is out of reach.
+#}
+#}
   wanted='REGEDIT4
 
 [HKEY_CURRENT_USER\Software\Wine\X11 Driver]
 "EmulateModeset"="Y"
-#{follow
+#{free-mouse
 "GrabPointer"="N"
 #}
 
