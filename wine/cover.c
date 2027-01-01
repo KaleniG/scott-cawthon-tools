@@ -122,12 +122,34 @@ static void place(Display *display, Window game, const XRRMonitorInfo *monitors,
   XSync(display, False);
 }
 
+#{offered
+/* Games choose the smallest screen mode that their picture fits in. Wine has no mode of exactly that
+ * size, and the next larger one leaves black bars around the picture. But it also takes the modes
+ * that the X server has, so this gives it one more. The X server forgets that when nobody is
+ * connected to it anymore, so it has to happen here, where the connection stays. */
+static void offer(Display *display, unsigned width, unsigned height) {
+  XRRScreenResources *screen = XRRGetScreenResourcesCurrent(display, DefaultRootWindow(display));
+  char name[32];
+  if (!screen) return;
+  XRRModeInfo mode = {.width = width, .height = height, .hTotal = width, .vTotal = height,
+                      .dotClock = 60ul * width * height, .name = name};
+  mode.nameLength = (unsigned)snprintf(name, sizeof name, "%ux%u", width, height);
+  RRMode id = XRRCreateMode(display, DefaultRootWindow(display), &mode);
+  if (id && screen->noutput) XRRAddOutputMode(display, screen->outputs[0], id);
+  XRRFreeScreenResources(screen);
+  XSync(display, False);
+}
+
+#}
 int main(int argc, char **argv) {
   if (argc != 5 && argc != 6) return 2;
   int alone = argc == 6 && !strcmp(argv[5], "alone");
   Display *display = XOpenDisplay(NULL);
   if (!display) return 1;
   XSetErrorHandler(ignore);
+#{offered
+  if (alone) offer(display, (unsigned)atoi(argv[3]), (unsigned)atoi(argv[4]));
+#}
   int screen = DefaultScreen(display), x = 0, y = 0, count = 0;
   int width = DisplayWidth(display, screen), height = DisplayHeight(display, screen);
   /* With several monitors, only the main one, where the game opens */

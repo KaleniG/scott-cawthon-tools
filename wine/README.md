@@ -242,6 +242,10 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 #{cover
 
 **While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a small program, keeps the screen black until the picture is there.
+#{offered
+
+**No black bars in the window.** The game chooses the smallest screen mode that its picture of @MODEW@x@MODEH@ fits in, and Wine has none of exactly that size. `cover.c` adds one to the X server of the window, so that the picture fills it.
+#}
 #}
 #{left
 
