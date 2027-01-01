@@ -59,6 +59,10 @@ dxvk_sha256="@DXVKSHA@"
 bars="${@VAR@_BARS:-$data/bars}" # a small program, see clean_bars
 
 #}
+#{controls
+controls="${@VAR@_CONTROLS:-$data/controls.exe}" holes="${@VAR@_HOLES:-$data/holes}" # show_controls needs them
+
+#}
 #{follow
 follow="${@VAR@_HELPER:-$data/helper}" # start.exe and mouse.dll, see the folder mouse
 
@@ -81,7 +85,12 @@ Usage: @NAME@ [command]
 #{window
   choose             ask whether to start it in full screen or in a window (default)
   play               start it in full screen
+#{no-controls
   window [SIZE]      start it in a window; SIZE is @SMALL@ if you don't say
+#}
+#{controls
+  window             start it in a window
+#}
 #}
 #{no-window
 #{no-server
@@ -261,10 +270,22 @@ cmd_install() {
 #{archived
   if [ -f "$from" ]; then
     say "Unpacking"
+#{oldname
+    local archive_path="$from"
+#}
     unpack "$from" "$work/files" || die "could not unpack $from"
     from="$work/files"
     if [ ! -f "$from/$first" ] && [ -f "$from/Game/$first" ]; then from="$from/Game"; fi
+#{oldname
+    # It is not in the archive of this game, but in those of the other online games
+    for line in "$(dirname "$archive_path")" "$PWD" "$HOME/Downloads"; do
+      if [ ! -f "$from/server.exe" ] && [ -f "$line/server.exe" ]; then cp "$line/server.exe" "$from/"; fi
+    done
+#}
   fi
+#{oldname
+  [ -f "$from/server.exe" ] || die "server.exe is missing: take it from Moon Minions, Flannville 2 or another online game by Scott Cawthon, and put it next to @ARCHIVE@"
+#}
 #}
 #{bare
   if [ -f "$from" ]; then from="$(dirname "$from")"; fi
@@ -277,6 +298,14 @@ cmd_install() {
 #{bars
   if [ ! -x "$bars" ] && command -v gcc >/dev/null; then
     gcc -O2 -o "$bars" "$here/bars.c" -lX11 2>/dev/null || echo "Note: bars.c could not be compiled, so white pieces can stay beside the picture." >&2
+  fi
+#}
+#{controls
+  if [ ! -f "$controls" ] || [ ! -x "$holes" ]; then
+    if ! { i686-w64-mingw32-gcc -O2 -static -o "$controls" "$here/controls/controls.c" &&
+      gcc -O2 -o "$holes" "$here/controls/holes.c" -lX11 -lXext; } 2>/dev/null; then
+      echo "Note: the folder controls could not be compiled, so you will not see the fields and lists of the game." >&2
+    fi
   fi
 #}
 #{follow
@@ -298,7 +327,7 @@ cmd_install() {
 #}
 #{native
   if [ ! -f "$fit" ] && command -v gcc >/dev/null; then
-    gcc -O2 -shared -fPIC -o "$fit" "$here/fit.c" -ldl 2>/dev/null || echo "Note: fit.c could not be compiled, so in full screen, what the game shows while it fades is small and in a corner." >&2
+    gcc -O2 -shared -fPIC -o "$fit" "$here/fit.c" -ldl 2>/dev/null || echo "Note: fit.c could not be compiled, so in full screen, @FITNOTE@." >&2
   fi
 #}
 #{cover
@@ -548,18 +577,43 @@ wmclass=@QWMCLASS@@SEARCHMORE@
 #}
 
 #{server
+#{no-oldname
 # The game was made to be played over the internet, and its server is long gone. But the server's
 # program comes with the game. So both are started in a network of their own, in which this PC has
 # the addresses where the game looks for the server. Nothing leaves the PC.
+#}
+#{oldname
+# The game was made to be played over the internet, and its server is long gone. But the other online
+# games by Scott Cawthon come with the same server program, and it works for this one, too. So both are
+# started in a network of their own, in which this PC has the name where the game looks for the
+# server. Nothing leaves the PC.
+#}
 play_alone() {
+#{oldname
+  # The game first asks its server for the number of the current version, and only goes on if that is
+  # its own. The server looks it up in this file. It also keeps the saved games there.
+  printf '[ver]\r\nver2=@VERSION@\r\n' > "$WINEPREFIX/drive_c/windows/ver.imi"
+  printf '127.0.0.1 localhost\n208.180.236.57 @OLDNAME@\n' > "$data/hosts"
+#}
   # shellcheck disable=SC2016
-  unshare --user --map-current-user --keep-caps --net bash -c '
+  @HOSTS@unshare --user --map-current-user --keep-caps --net@MOUNT@ bash -c '
     ip link set lo up
     for address in 208.180.236.57 208.180.236.118; do ip address add "$address/32" dev lo; done
+#{oldname
+    mount --bind "$HOSTS" "$(readlink -f /etc/hosts)"
+    # This would ask outside of this network
+    if [ -d /run/nscd ]; then mount -t tmpfs none /run/nscd; fi
+#}
     "$WINE" server.exe >/dev/null 2>&1 &
     sleep 3
+#{controls
+    # Wine draws the picture of the game above its fields and lists. This cuts holes for them.
+    if [ -n "$2" ] && [ -f "$CONTROLS" ] && [ -x "$HOLES" ]; then
+      "$WINE" "$CONTROLS" "$3" 2>/dev/null | "$HOLES" "$4" 640 480 >/dev/null 2>&1 &
+    fi
+#}
     "$WINE" "$1" || true
-    "$WINESERVER" -k' _ "$1"
+    "$WINESERVER" -k' _ "$1"@CONTROLARGS@
 }
 
 #}
@@ -620,9 +674,16 @@ cmd_play() { # alone | online
   elif [ -n "$window" ]; then
 #}
 #{native
+#{controls
+  # The fields and lists of the game are only at the right place in an X server with the shape of its
+  # picture. So for full screen, the game gets one as small as the picture, and the desktop enlarges
+  # all of that.
+#}
+#{no-controls
   # When the game fades from one screen to the next, Wine doesn't enlarge what it draws, and that
   # would appear small in a corner. So for full screen, the game gets an X server as small as its
   # picture, too, and the desktop enlarges all of that.
+#}
   if [ -z "$window" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -f "$fit" ] && [[ "$fit" != *[\ :]* ]] &&
     command -v Xwayland >/dev/null; then
     window="@SMALL@"
@@ -700,7 +761,7 @@ cmd_play() { # alone | online
 #}
 #{server
   if [ "$1" = alone ]; then
-    if unshare --user --map-current-user --keep-caps --net true 2>/dev/null; then
+    if unshare --user --map-current-user --keep-caps --net@MOUNT@ true 2>/dev/null; then
       play_alone "$file" >"$data/wine.log" 2>&1 9>&- || true
     else
       echo "Note: this system doesn't allow a network of its own for the game, so it starts without a server." >&2
@@ -796,8 +857,13 @@ case "${1:-choose}" in
   choose) cmd_choose ;;
   play) cmd_play@WINDOWMODE@ ;;
   window)
+#{controls
+    window="@SMALL@" # the fields and lists would be at the wrong place in any other size
+#}
+#{no-controls
     window="${2:-@SMALL@}"
     [[ "$window" =~ ^[0-9]+x[0-9]+$ ]] || die "the size should look like @SMALL@"
+#}
     cmd_play@WINDOWMODE@
     ;;
 #}

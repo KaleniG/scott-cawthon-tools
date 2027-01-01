@@ -141,7 +141,7 @@ G("junkyard-apocalypse", "Junkyard Apocalypse", 2004, "JunkyardApocalypse", "Jun
 G("moon-minions", "Moon Minions", 2004, "MoonMinions", "Moon Minions", ["Moon Minions.exe", "cncs232.dll", "server.exe"], "Small robots on a green moon",
   "*Moon Minions* (2004) by Scott Cawthon is an online role-playing game about small robots. Its server is gone; this starts one on your own PC, so that you can play it alone.",
   "Type a name and click *Start*. The mouse in menus, arrow keys to walk." + QUIT, ["bars", "server", "plain-screen"]),
-G("light-from-above", "Light from Above", 2006, "LightFromAbove", "Light from Above", ["lfa-91.exe", "Cncs232.dll"], "The test version of a game that was never finished",
-  "*Light from Above* (2006) by Scott Cawthon is the test version (beta 3) of an online role-playing game that was never finished.",
-  "**There is almost nothing to play.** The game first asks its server for the number of the current version, and that server is gone. So all you see is this first page." + QUIT, ["bars"]),
+G("light-from-above", "Light from Above", 2006, "LightFromAbove", "Light from Above", ["lfa-91.exe", "Cncs232.dll", "server.exe"], "An online role-playing game about faith that was never finished",
+  "*Light from Above* (2006) by Scott Cawthon is the test version (beta 3) of an online role-playing game about faith that was never finished. Its server is gone; this starts one on your own PC, so that you can play it alone.",
+  "Press Enter on the first page, then click *start game*. *connect* and *new journey* create a player, and *continue journey* starts: answer some questions, choose a name, save, *Done*, and *Join* an area. On the map, choose where to go and click *Done*. The enemies come by themselves." + QUIT, ["bars", "server", "window", "native", "oldname", "controls"], oldname="scottgames.no-ip.info", version=3, wintitle="Light From Above", small="640x480", windowtext="The window is exactly as large as the game's picture, 640x480 points. Other sizes are not possible, the fields and lists of the game would be at the wrong place."),
 ]

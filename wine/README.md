@@ -16,6 +16,10 @@
 
 The game itself, `@ARCHIVE@`. It is not in the git repository; the zip version of this project has
 it, unpacked, in the folder `Game`.
+#{oldname
+
+It also needs `server.exe`, which is not in `@ARCHIVE@`. It is the same file in all other online games by Scott Cawthon, for example *Moon Minions* or *Flannville 2*; put it next to `@ARCHIVE@`. The zip version has it already.
+#}
 
 | File | SHA-256 |
 | --- | --- |
@@ -141,7 +145,12 @@ All commands:
 #{window
 @NAME@                  start the game; asks whether to use full screen or a window
 @NAME@ play             start it in full screen
+#{no-controls
 @NAME@ window [SIZE]    start it in a window, @SMALL@ if you don't say how large
+#}
+#{controls
+@NAME@ window           start it in a window
+#}
 #}
 #{no-window
 #{no-server
@@ -203,9 +212,15 @@ elsewhere, `install` downloads it.
 **Full screen.** The game switches the screen to a small resolution. With Wine's setting
 `EmulateModeset`, Wine enlarges the picture instead, and the real screen stays as it is.
 #}
+#{oldname
+
+**The server.** The game was made to be played over the internet, at `@OLDNAME@`, and nobody is there any more. But all online games by Scott Cawthon used the same server program, and it works for this one, too. So the script starts both in a network of their own (`unshare`), in which your PC has that name. The game first asks its server for the number of the current version, in a file `ver.imi`, and only goes on if that is its own, @VERSION@; the script writes that file. Nothing leaves your PC, and there are no other players. Some systems don't allow such networks for everybody, for example Ubuntu since 24.04; there, the game starts without a server and stays at its first page.
+#}
 #{server
+#{no-oldname
 
 **The server.** The game was made to be played over the internet, and its server is long gone. But the program of the server came with the game. So the script starts both in a network of their own (`unshare`), in which your PC has the addresses where the game looks for the server. Nothing leaves your PC, and there are no other players. Some systems don't allow such networks for everybody, for example Ubuntu since 24.04; there, the game starts without a server.
+#}
 #}
 #{plain-screen
 
@@ -220,9 +235,15 @@ elsewhere, `install` downloads it.
 
 **Kliktopia.** The people of [kliktopia.org](https://kliktopia.org) changed a copy of the game so that it connects to their server, and that is what `online` starts. It really connects to the internet: others can see the name you choose and what you write.
 #}
+#{controls
+
+**Fields and lists.** The name, the chat and the lists are ordinary fields of Windows, and Wine draws the picture of the game above them: you would not see them. `controls/controls.c`, a small Windows program, looks where they are, and `controls/holes.c` cuts holes into the picture there. That only works in an X server with the shape of the picture. So on a desktop with Wayland, the game gets one of its own (`Xwayland`) also in full screen, just as large as the picture, and the desktop enlarges all of it. `fit.c` sees to it that it keeps its shape.
+#}
 #{native
+#{no-controls
 
 **Fading.** While the game fades from one screen to the next, it draws in another way, which Wine doesn't enlarge; that appeared small in the upper left corner. So on a desktop with Wayland, the game gets an X server of its own (`Xwayland`) also in full screen. It is exactly as large as the game's picture, so Wine has nothing to enlarge, and the desktop enlarges all of it. `fit.c` sees to it that the picture keeps its shape.
+#}
 #}
 #{one-thread
 

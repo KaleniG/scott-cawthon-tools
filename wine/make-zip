@@ -53,6 +53,9 @@ cp fit.c "$work/zip/"
 #{cover
 cp cover.c "$work/zip/"
 #}
+#{controls
+cp -r controls "$work/zip/"
+#}
 #{follow
 cp -r mouse "$work/zip/"
 #}

@@ -43,6 +43,10 @@
 #{follow
 , pkgsCross
 #}
+#{controls
+, libxext
+, pkgsCross
+#}
 #{server
 , bash
 , iproute2
@@ -58,6 +62,16 @@ let
   dxvk = fetchurl {
     url = "https://github.com/doitsujin/dxvk/releases/download/v2.7.1/dxvk-2.7.1.tar.gz";
     hash = "@DXVKHASH@";
+  };
+
+#}
+#{controls
+  # A small Windows program that looks where the fields and lists of the game are
+  controls = (pkgsCross.mingw-msvcrt-i686 or pkgsCross.mingw32).stdenv.mkDerivation {
+    name = "@NAME@-controls";
+    src = ./controls;
+    buildPhase = "$CC -O2 -Wall -Wextra -static -o controls.exe controls.c";
+    installPhase = "install -Dm644 -t $out controls.exe";
   };
 
 #}
@@ -113,6 +127,9 @@ stdenv.mkDerivation {
 #{cover
     $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr@COVERLIBS@
 #}
+#{controls
+    $CC -O2 -Wall -Wextra -o holes controls/holes.c -lX11 -lXext
+#}
     runHook postBuild
   '';
 #}
@@ -159,6 +176,9 @@ stdenv.mkDerivation {
 #}
 #{cover
     install -Dm755 cover $out/libexec/@NAME@/cover
+#}
+#{controls
+    install -Dm755 holes $out/libexec/@NAME@/holes
 #}
 #}
 #{font
