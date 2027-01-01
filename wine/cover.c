@@ -192,6 +192,12 @@ int main(int argc, char **argv) {
     paint(argv[2], game, argv[3], argv[4]);
     if (waited < WHITE && white(display, game, width, height)) { ready = 0; waited += 200; }
   }
+#{refresh
+  /* This game drew its first picture too small and only draws again when it is asked to. Without
+   * this, that would happen when the black window is gone, and you would see a grey edge before. */
+  Window late = find(display, DefaultRootWindow(display), argv[1], width, height, 2);
+  if (late) { XClearArea(display, late, 0, 0, 0, 0, True); XSync(display, False); usleep(400000); }
+#}
   if (alone) XSelectInput(display, DefaultRootWindow(display), 0);
   XDestroyWindow(display, black);
   XSync(display, False);
