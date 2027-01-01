@@ -56,12 +56,13 @@ def make(g):
     if flags & {"left", "small-window"}: flags.add("moving")
     if "server" not in flags: flags.add("no-server")
     if "bars" not in flags: flags.add("no-bars")
-    if flags & {"bars", "left"} and "steady" not in flags: flags.add("cover") # steady: starts without flickering
+    if (flags & {"bars", "left"} or flags >= {"fullwin", "window"}) and "steady" not in flags: flags.add("cover") # steady: starts without flickering
     flags.add("built" if flags & {"bars", "cover", "window"} else "no-built")
     if "window" not in flags: flags.add("no-window")
     if flags & {"follow", "window"}: flags.add("free-mouse")
     if "follow" not in flags: flags.add("no-follow")
     if "dinosaur" not in flags: flags.add("no-dinosaur")
+    if flags >= {"fullwin", "window"}: flags.add("keeping")
     if "native" not in flags: flags.add("no-native")
     if "ownx" not in flags: flags.add("no-ownx")
     if "fullwin" not in flags: flags.add("no-fullwin")
@@ -78,9 +79,9 @@ def make(g):
     files = [(sha(f"{d}/{n}"), n) for n in names]
     extra = [p for f, p in (("rar", "libarchive"), ("inno", "innoextract"), ("xdo", "xdotool"), ("watch", "xwayland"), ("window", "zenity"), ("server", "bash"), ("server", "iproute2")) if f in flags]
     if kind == "setup": extra = extra
-    deb = ["libarchive-tools" if "rar" in flags else "7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "built" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "watch" in flags else []) + (["gcc-mingw-w64-i686"] if "follow" in flags else []) + (["libxrandr-dev"] if "cover" in flags else []) + (["zenity"] if "window" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
-    fed = [{"libarchive-tools": "bsdtar", "xwayland": "xorg-x11-server-Xwayland", "mesa-vulkan-drivers:i386": "mesa-vulkan-drivers.i686", "iproute2": "iproute", "libx11-dev": "libX11-devel", "gcc-mingw-w64-i686": "mingw32-gcc", "libxrandr-dev": "libXrandr-devel"}.get(x, x) for x in deb]
-    arch = [{"libarchive-tools": "libarchive", "xwayland": "xorg-xwayland", "mesa-vulkan-drivers:i386": "lib32-vulkan-icd-loader", "libx11-dev": "libx11", "gcc-mingw-w64-i686": "mingw-w64-gcc", "libxrandr-dev": "libxrandr"}.get(x, x) for x in deb]
+    deb = ["libarchive-tools" if "rar" in flags else "7zip"] + (["xdotool"] if "xdo" in flags else []) + (["gcc", "libx11-dev"] if "built" in flags else []) + (["innoextract"] if "inno" in flags else []) + (["xwayland"] if "watch" in flags else []) + (["gcc-mingw-w64-i686"] if "follow" in flags else []) + (["libxrandr-dev"] if "cover" in flags else []) + (["libxcomposite-dev"] if "keeping" in flags else []) + (["zenity"] if "window" in flags else []) + (["iproute2"] if "server" in flags else []) + (["mesa-vulkan-drivers:i386", "curl"] if "dxvk" in flags else [])
+    fed = [{"libarchive-tools": "bsdtar", "xwayland": "xorg-x11-server-Xwayland", "mesa-vulkan-drivers:i386": "mesa-vulkan-drivers.i686", "iproute2": "iproute", "libx11-dev": "libX11-devel", "gcc-mingw-w64-i686": "mingw32-gcc", "libxrandr-dev": "libXrandr-devel", "libxcomposite-dev": "libXcomposite-devel"}.get(x, x) for x in deb]
+    arch = [{"libarchive-tools": "libarchive", "xwayland": "xorg-xwayland", "mesa-vulkan-drivers:i386": "lib32-vulkan-icd-loader", "libx11-dev": "libx11", "gcc-mingw-w64-i686": "mingw-w64-gcc", "libxrandr-dev": "libxrandr", "libxcomposite-dev": "libxcomposite"}.get(x, x) for x in deb]
     other = "`bsdtar` for the archive" if "rar" in flags else "`7z` (or `bsdtar`) for the archive" if "archived" in flags else "`7z`"
     if "archived" not in flags:
         deb, fed, arch = ([x for x in l if x != "7zip"] for l in (deb, fed, arch))
@@ -106,7 +107,7 @@ def make(g):
         ARGS=" " + g["args"] if g.get("args") else "", COMMENT=g["comment"], NIXCOMMENT=nixq(g["comment"]),
         EXTRACOPY=(' "$here/fonts"' if "font" in flags else "") + (' "$here/bars.c"' if "bars" in flags else "") + (' "$here/frame.c"' if "window" in flags else "") + (' "$here/cover.c"' if "cover" in flags else "") + (' "$here/fit.c"' if "native" in flags else "") + (' "$here/mouse"' if "follow" in flags else ""),
         EXTRAPATH="".join(" " + x for x in extra), EXTRASRC=(" ./fonts" if "font" in flags else "") + (" ./bars.c" if "bars" in flags else "") + (" ./frame.c" if "window" in flags else "") + (" ./cover.c" if "cover" in flags else "") + (" ./fit.c" if "native" in flags else "") + (" ./mouse" if "follow" in flags else ""),
-        EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else "") + (f" --set {var}_FRAME $out/libexec/{name}/frame.so" if "window" in flags else "") + (f" --set {var}_FIT $out/libexec/{name}/fit.so" if "native" in flags else "") + (f" --set {var}_COVER $out/libexec/{name}/cover" if "cover" in flags else "") + (f" --set {var}_HELPER ${{helper}}" if "follow" in flags else ""), EXTRALIBS=" libxrandr" if "cover" in flags else "", ALONE=" ${screen_pid:+alone}" if "watch" in flags else "", SMALL=g.get("small", "640x480"), WINDOWMODE=" alone" if "server" in flags else "", WINDOWTEXT=g.get("windowtext", ""), CHOOSE=" choose" if "window" in flags else "",
+        EXTRAWRAP=(f" --set {var}_DXVK $out/share/{name}/d3d9.dll" if "dxvk" in flags else "") + (f" --set {var}_FONTS $out/share/{name}/fonts" if "font" in flags else "") + (f" --set {var}_BARS $out/libexec/{name}/bars" if "bars" in flags else "") + (f" --set {var}_FRAME $out/libexec/{name}/frame.so" if "window" in flags else "") + (f" --set {var}_FIT $out/libexec/{name}/fit.so" if "native" in flags else "") + (f" --set {var}_COVER $out/libexec/{name}/cover" if "cover" in flags else "") + (f" --set {var}_HELPER ${{helper}}" if "follow" in flags else ""), EXTRALIBS=(" libxrandr" if "cover" in flags else "") + (" libxcomposite" if "keeping" in flags else ""), COVERLIBS=" -lXcomposite" if "keeping" in flags else "", ALONE=" ${screen_pid:+alone}" if "watch" in flags else "", SMALL=g.get("small", "640x480"), WINDOWMODE=" alone" if "server" in flags else "", WINDOWTEXT=g.get("windowtext", ""), CHOOSE=" choose" if "window" in flags else "",
         QZIPTITLE=q(title.replace(":", "").replace("/", "-").replace("™", "")), QZIPUSAGE="'Usage: ./make-zip " + q(archive).replace("'", "'\\''") + "|Game [FOLDER]'",
         ADDS="\n".join(f"add {s} {q(n)}" for s, n in files),
         ANDMOVE=" and moves it to the middle" if "moving" in flags else "",
@@ -133,7 +134,7 @@ def make(g):
     shutil.copy(f"{here}/icons/{name}.png", out + "/icon.png")
     if "bars" in flags: put("bars.c", T("bars.c"))
     if "window" in flags: put("frame.c", T("frame.c"))
-    if "cover" in flags: put("cover.c", T("cover.c"))
+    if "cover" in flags: put("cover.c", fill(T("cover.c"), flags, v))
     if "native" in flags: put("fit.c", T("fit.c"))
     if "follow" in flags:
         os.makedirs(out + "/mouse", exist_ok=True)

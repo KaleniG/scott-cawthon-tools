@@ -16,6 +16,9 @@
 #{built
 , libx11
 #}
+#{keeping
+, libxcomposite
+#}
 #{cover
 , libxrandr
 #}
@@ -108,7 +111,7 @@ stdenv.mkDerivation {
     $CC -O2 -Wall -Wextra -shared -fPIC -o fit.so fit.c -ldl
 #}
 #{cover
-    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr@COVERLIBS@
 #}
     runHook postBuild
   '';

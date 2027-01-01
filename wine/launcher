@@ -303,7 +303,7 @@ cmd_install() {
 #}
 #{cover
   if [ ! -x "$cover" ] && command -v gcc >/dev/null; then
-    gcc -O2 -o "$cover" "$here/cover.c" -lX11 -lXrandr 2>/dev/null || echo "Note: cover.c could not be compiled, so the screen flickers while the game starts." >&2
+    gcc -O2 -o "$cover" "$here/cover.c" -lX11 -lXrandr@COVERLIBS@ 2>/dev/null || echo "Note: cover.c could not be compiled, so the screen flickers while the game starts." >&2
   fi
 #}
 #{copy
@@ -672,7 +672,13 @@ cmd_play() { # alone | online
   fi
 #}
 #{no-bars
+#{fullwin
+  # In full screen, the game starts without flickering
+  if [ -n "$window" ] && [ -x "$cover" ]; then
+#}
+#{no-fullwin
   if [ -x "$cover" ]; then
+#}
     "$cover" "$wmclass" - @MODEW@ @MODEH@@ALONE@ >/dev/null 2>&1 9>&- &
     helpers+=($!)
   fi

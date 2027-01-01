@@ -12,6 +12,9 @@
  * It also keeps the game's window where you see it, see place(). */
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#{keeping
+#include <X11/extensions/Xcomposite.h>
+#}
 #include <X11/extensions/Xrandr.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -137,6 +140,11 @@ int main(int argc, char **argv) {
                                InputOutput, CopyFromParent, CWBackPixel | CWOverrideRedirect, &values);
   XMapRaised(display, black);
   if (alone) XSelectInput(display, DefaultRootWindow(display), SubstructureRedirectMask);
+#{keeping
+  /* Have the X server keep what is drawn below the black window. Otherwise, the game has to draw it
+   * again when that is gone, and a white area can appear in between. */
+  if (alone) XCompositeRedirectSubwindows(display, DefaultRootWindow(display), CompositeRedirectAutomatic);
+#}
   XSync(display, False);
   for (int time = 0, ready = 0, waited = 0; time < LONGEST && ready < READY; time += STEP) {
     for (int i = 0; i < STEP / 5; i++) { usleep(5000); if (alone) below(display, black); }
