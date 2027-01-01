@@ -85,12 +85,7 @@ Usage: @NAME@ [command]
 #{window
   choose             ask whether to start it in full screen or in a window (default)
   play               start it in full screen
-#{no-controls
   window [SIZE]      start it in a window; SIZE is @SMALL@ if you don't say
-#}
-#{controls
-  window             start it in a window
-#}
 #}
 #{no-window
 #{no-server
@@ -483,9 +478,27 @@ start_window() { # sets DISPLAY and screen_pid
   local kind=-decorate
   if [ -n "${FRAME_PICTURE:-}" ]; then kind=-fullscreen preload="$fit"; fi
 #}
+#{controls
+  # The X server is always as large as the picture of the game, and the desktop enlarges the window:
+  # 120 is its size as it is, 60 twice as large. Only what leaves no fractions works.
+  # Without -noreset, it would start over if the first program left before the next one came, and the
+  # black cover with it.
+  local scale=120 more=(-noreset)
+  if [ "$kind" = -decorate ] && [ -n "$preload" ]; then
+    scale=$((120 * @PICTUREW@ / ${window%x*}))
+    if [ "$scale" -lt 30 ]; then scale=30; fi
+    while [ $((@PICTUREW@ * 120 % scale + @PICTUREH@ * 120 % scale)) -gt 0 ]; do scale=$((scale + 1)); done
+    window="$((@PICTUREW@ * 120 / scale))x$((@PICTUREH@ * 120 / scale))" more+=(-hidpi)
+  else
+    window="@PICTUREW@x@PICTUREH@"
+  fi
+#}
   env ${preload:+"LD_PRELOAD=$preload"} FRAME_TITLE="$title" FRAME_APP="$name" \
+#{controls
+    FRAME_SCALE="$scale" \
+#}
 #{native
-    Xwayland -displayfd 7 -geometry "$window" "$kind" >/dev/null 2>&1 9>&- &
+    Xwayland -displayfd 7 -geometry "$window" "$kind"@MOREX@ >/dev/null 2>&1 9>&- &
 #}
 #{no-native
     Xwayland -displayfd 7 -geometry "$window" -decorate >/dev/null 2>&1 9>&- &
@@ -609,7 +622,7 @@ play_alone() {
 #{controls
     # Wine draws the picture of the game above its fields and lists. This cuts holes for them.
     if [ -n "$2" ] && [ -f "$CONTROLS" ] && [ -x "$HOLES" ]; then
-      "$WINE" "$CONTROLS" "$3" 2>/dev/null | "$HOLES" "$4" 640 480 >/dev/null 2>&1 &
+      "$WINE" "$CONTROLS" "$3" 2>/dev/null | "$HOLES" "$4" @PICTUREW@ @PICTUREH@ >/dev/null 2>&1 &
     fi
 #}
     "$WINE" "$1" || true
@@ -686,7 +699,12 @@ cmd_play() { # alone | online
 #}
   if [ -z "$window" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -f "$fit" ] && [[ "$fit" != *[\ :]* ]] &&
     command -v Xwayland >/dev/null; then
+#{controls
+    window="@PICTUREW@x@PICTUREH@"
+#}
+#{no-controls
     window="@SMALL@"
+#}
     export FRAME_PICTURE="$window"
   fi
 #}
@@ -857,13 +875,8 @@ case "${1:-choose}" in
   choose) cmd_choose ;;
   play) cmd_play@WINDOWMODE@ ;;
   window)
-#{controls
-    window="@SMALL@" # the fields and lists would be at the wrong place in any other size
-#}
-#{no-controls
     window="${2:-@SMALL@}"
     [[ "$window" =~ ^[0-9]+x[0-9]+$ ]] || die "the size should look like @SMALL@"
-#}
     cmd_play@WINDOWMODE@
     ;;
 #}

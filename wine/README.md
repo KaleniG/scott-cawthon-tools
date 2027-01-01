@@ -145,12 +145,7 @@ All commands:
 #{window
 @NAME@                  start the game; asks whether to use full screen or a window
 @NAME@ play             start it in full screen
-#{no-controls
 @NAME@ window [SIZE]    start it in a window, @SMALL@ if you don't say how large
-#}
-#{controls
-@NAME@ window           start it in a window
-#}
 #}
 #{no-window
 #{no-server
@@ -237,7 +232,7 @@ elsewhere, `install` downloads it.
 #}
 #{controls
 
-**Fields and lists.** The name, the chat and the lists are ordinary fields of Windows, and Wine draws the picture of the game above them: you would not see them. `controls/controls.c`, a small Windows program, looks where they are, and `controls/holes.c` cuts holes into the picture there. That only works in an X server with the shape of the picture. So on a desktop with Wayland, the game gets one of its own (`Xwayland`) also in full screen, just as large as the picture, and the desktop enlarges all of it. `fit.c` sees to it that it keeps its shape.
+**Fields and lists.** The name, the chat and the lists are ordinary fields of Windows, and Wine draws the picture of the game above them: you would not see them. `controls/controls.c`, a small Windows program, looks where they are, and `controls/holes.c` cuts holes into the picture there. That only works in an X server with the shape of the picture. So on a desktop with Wayland, the game gets one of its own (`Xwayland`) also in full screen, just as large as the picture, and the desktop enlarges all of it. `fit.c` sees to it that it keeps its shape. For a larger window, `frame.c` tells `Xwayland` to have it enlarged, too.
 #}
 #{native
 #{no-controls
