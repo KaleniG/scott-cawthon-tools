@@ -166,18 +166,18 @@ folder and, if you used `menu`, also `~/.local/share/applications/@NAME@.desktop
 
 ## How it works
 
-#{no-follow
 #{no-memory
+#{no-follow
 The game gets a Wine folder of its own. It is not changed in any way.
+#}
+#{follow
+The game gets a Wine folder of its own, and its file is not changed.
+#}
 #}
 #{memory
 The game gets a Wine folder of its own. Only one bit in the installed copy is changed, see the next paragraph.
 
 **Memory.** Windows gives old programs 2 GB of memory. With Wine, that isn't enough for all the pictures and sounds of this game, and it would crash in the middle of playing. One bit at the start of a program says that it can handle 4 GB. The script sets it before the game starts.
-#}
-#}
-#{follow
-The game gets a Wine folder of its own, and its file is not changed.
 #}
 #{setup
 
@@ -253,7 +253,12 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 #}
 #{follow
 
-**The mouse.** The game holds the mouse in the middle of the screen and moves the dinosaur by as much as the mouse moves away from there. So the dinosaur is never where the mouse is, and with a mouse that only knows places, as in a virtual machine, it doesn't move at all. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which changes that in memory, and lets Escape close the game. The file of the game stays as it is.
+#{dinosaur
+**The mouse.** The game holds the mouse in the middle of the screen and moves the dinosaur by as much as the mouse moves away from there. So the dinosaur is never where the mouse is, and with a mouse that only knows places, as in a virtual machine, it doesn't move at all. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which changes that in memory, and lets Escape close the game.
+#}
+#{no-dinosaur
+**The mouse.** The engine of this game can draw a mouse pointer of its own. Then it holds the real mouse in the middle of the screen and moves the pointer by as much as the mouse moves away from there. With a mouse that only knows places, as in a virtual machine, it doesn't move at all. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which puts the pointer where the mouse is. This only changes the game in memory.
+#}
 #}
 #{fullwin
 

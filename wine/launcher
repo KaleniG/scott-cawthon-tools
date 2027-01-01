@@ -192,7 +192,9 @@ wine_settings() {
   # With "csmt", Wine draws in a thread of its own, and waits for it forever when this game is left.
 #}
 #{follow
-  # Without GrabPointer, the mouse stays free; otherwise, it is stuck as soon as the game hides it.
+  # Without GrabPointer, the mouse stays free. Otherwise, Wine keeps it inside the full screen window,
+  # and when the game hides it to draw its own, Xwayland only passes on how far it moves. A mouse that
+  # only knows places, as in a virtual machine, is stuck then.
 #}
   wanted='REGEDIT4
 
@@ -277,9 +279,9 @@ cmd_install() {
       mkdir -p "$follow"
       i686-w64-mingw32-gcc -O2 -static -shared -o "$follow/mouse.dll" "$here/mouse/mouse.c" &&
         i686-w64-mingw32-gcc -O2 -static -o "$follow/start.exe" "$here/mouse/start.c" ||
-        echo "Note: the folder mouse could not be compiled, so the dinosaur will not be where the mouse is." >&2
+        echo "Note: the folder mouse could not be compiled, so the mouse may not work in the game." >&2
     else
-      echo "Note: without i686-w64-mingw32-gcc, the dinosaur will not be where the mouse is, and Escape does nothing." >&2
+      echo "Note: without i686-w64-mingw32-gcc, the mouse may not work in the game." >&2
     fi
   fi
 #}

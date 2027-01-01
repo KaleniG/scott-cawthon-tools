@@ -60,6 +60,7 @@ def make(g):
     flags.add("built" if flags & {"bars", "cover"} else "no-built")
     if "window" not in flags: flags.add("no-window")
     if "follow" not in flags: flags.add("no-follow")
+    if "dinosaur" not in flags: flags.add("no-dinosaur")
     if "native" not in flags: flags.add("no-native")
     if "memory" not in flags: flags.add("no-memory")
     if "own-full" not in flags: flags.add("no-own-full")
@@ -133,7 +134,7 @@ def make(g):
     if "native" in flags: put("fit.c", T("fit.c"))
     if "follow" in flags:
         os.makedirs(out + "/mouse", exist_ok=True)
-        for n in ("start.c", "mouse.c"): put("mouse/" + n, T("mouse/" + n))
+        for n in ("start.c", "mouse.c"): put("mouse/" + n, fill(T("mouse/" + n), flags, v))
     if "font" in flags:
         os.makedirs(out + "/fonts", exist_ok=True)
         for f in os.listdir(f"{here}/fonts"): shutil.copy(f"{here}/fonts/{f}", out + "/fonts/")
