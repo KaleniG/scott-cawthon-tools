@@ -666,7 +666,16 @@ cmd_play() { # alone | online
 #}
 #{cover
 #{bars
+#{offered
+  # In the window, the picture has no bars, see offer() in cover.c
+  if [ -n "$window" ] && [ -x "$cover" ]; then
+    "$cover" "$wmclass" - @PICTUREW@ @PICTUREH@ alone >/dev/null 2>&1 9>&- &
+    helpers+=($!)
+  elif [ -x "$cover" ] && [ -x "$bars" ]; then
+#}
+#{no-offered
   if [ -x "$cover" ] && [ -x "$bars" ]; then
+#}
     "$cover" "$wmclass" "$bars" @MODEW@ @MODEH@@ALONE@ >/dev/null 2>&1 9>&- &
     helpers+=($!)
   fi

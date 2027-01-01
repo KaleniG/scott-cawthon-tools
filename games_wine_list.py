@@ -137,7 +137,7 @@ G("legacy-of-flan-arena", "Legacy of Flan: Online Arena", 2003, "LegacyOfFlanAre
   "Press Enter to go through the story and the title screen. Arrow keys walk, Enter goes on. `flaninfo.rtf` in the game's folder explains more." + QUIT, ["left", "server", "kliktopia"], mode=(800, 600), online="LOFARENA9-kliktopia.exe", archive="Legacy of Flan Online Arena v9.zip"),
 G("junkyard-apocalypse", "Junkyard Apocalypse", 2004, "JunkyardApocalypse", "Junkyard Apocalypse", ["Junkyard Apocalypse.exe", "cncs232.dll", "server.exe"], "The last robot fights for the junkyard",
   "*Junkyard Apocalypse* (2004) by Scott Cawthon is a run-and-gun game that was made for playing online, but can be played alone. Its server is gone; this starts one on your own PC.",
-  "Enter goes on in the menus; choose *Slot 1* for a game that is saved. " + OLD + QUIT, ["bars", "server", "plain-screen"]),
+  "Enter goes on in the menus; choose *Slot 1* for a game that is saved. " + OLD + QUIT, ["bars", "server", "plain-screen", "window", "offered"], picture=(520, 340), small="1040x680", windowtext="The game's picture has 520x340 points, and the window shows it at twice that size; for another size, put it behind, for example `junkyard-apocalypse window 1560x1020`."),
 G("moon-minions", "Moon Minions", 2004, "MoonMinions", "Moon Minions", ["Moon Minions.exe", "cncs232.dll", "server.exe"], "Small robots on a green moon",
   "*Moon Minions* (2004) by Scott Cawthon is an online role-playing game about small robots. Its server is gone; this starts one on your own PC, so that you can play it alone.",
   "Type a name and click *Start*. The mouse in menus, arrow keys to walk." + QUIT, ["bars", "server", "plain-screen"]),

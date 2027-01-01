@@ -148,7 +148,12 @@ int main(int argc, char **argv) {
   if (!display) return 1;
   XSetErrorHandler(ignore);
 #{offered
+#{bars
+  if (alone && !strcmp(argv[2], "-")) offer(display, (unsigned)atoi(argv[3]), (unsigned)atoi(argv[4])); /* only in the window */
+#}
+#{no-bars
   if (alone) offer(display, (unsigned)atoi(argv[3]), (unsigned)atoi(argv[4]));
+#}
 #}
   int screen = DefaultScreen(display), x = 0, y = 0, count = 0;
   int width = DisplayWidth(display, screen), height = DisplayHeight(display, screen);
