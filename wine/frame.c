@@ -3,10 +3,10 @@
  * Xwayland calls its window "Xwayland on :2" and doesn't say which app it belongs to. This gives
  * it the name of the game (FRAME_TITLE) and of its menu entry (FRAME_APP), for the icon. It also
  * keeps the window from being resized, because the game's picture would stay as it is. With
-#{no-controls
+#{no-scaled
  * FRAME_FULL, the window fills the screen instead. */
 #}
-#{controls
+#{scaled
  * FRAME_FULL, the window fills the screen instead.
  *
  * FRAME_SCALE makes the window larger than what the game sees of it, and the desktop enlarges the
@@ -15,11 +15,11 @@
 #}
 #define _GNU_SOURCE
 #include <dlfcn.h>
-#{controls
+#{scaled
 #include <stdint.h>
 #}
 #include <stdlib.h>
-#{controls
+#{scaled
 #include <string.h>
 #}
 
@@ -43,7 +43,7 @@ void libdecor_frame_set_app_id(void *frame, const char *app) {
   void (*real)(void *, const char *) = dlsym(RTLD_NEXT, "libdecor_frame_set_app_id");
   if (real) real(frame, wanted("FRAME_APP", app));
 }
-#{controls
+#{scaled
 
 typedef void (*event)(void);
 typedef void (*scale_event)(void *, void *, uint32_t);

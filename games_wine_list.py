@@ -111,9 +111,9 @@ G("elemage", "Elemage", 2003, "Elemage", "Elemage", ["setup.exe", "setup.bin", "
 G("war", "War", 2003, "War", "War", ["setup.exe", "setup.bin", "war3.dat"], "Wus, hero or dead",
   "*War* (2003) by Scott Cawthon is a shooting game, seen through your own eyes.", MOUSE + QUIT, ["small-window"], mode=(640, 480), exe="war3.exe", archive="War.zip", **oldsetup("war3")),
 G("phantom-core", "Phantom Core", 2003, "PhantomCore", "Phantom Core", ["phantomcore.exe", "phantomcore.cca", "cncs32.dll", "00pc", "00wtank"], "The last fight for the galaxy",
-  "*Phantom Core* (2003) by Scott Cawthon is a shooting game in space, seen from above.", OLD + QUIT, ["small-window", "font"], mode=(800, 600), fonttext=FONT),
+  "*Phantom Core* (2003) by Scott Cawthon is a shooting game in space, seen from above.", "W, A, S and D move the robot, the mouse aims and the left button fires. Enter goes on in the story, which only comes the first time." + QUIT, ["small-window", "font", "drive", "window"], mode=(800, 600), small="800x600", windowtext="The window is exactly as large as the game's picture, 800x600 points; for another size, put it behind, for example `phantom-core window 1200x900`.", fonttext=FONT),
 G("the-fifth-paradox", "The Fifth Paradox", 2003, "TheFifthParadox", "The Fifth Paradox", ["paradox.exe", "paradox.cca", "cncs32.dll"], "A role-playing game with four friends",
-  "*The Fifth Paradox* (2003) by Scott Cawthon is a role-playing game.", OLD + QUIT, ["small-window"], mode=(320, 239)),
+  "*The Fifth Paradox* (2003) by Scott Cawthon is a role-playing game.", OLD + QUIT, ["small-window", "drive"], mode=(320, 239)),
 G("doofas", "Doofas", 1994, "Doofas", "Doofas", "Doofas.exe", "Scott Cawthon's first game",
   "*Doofas* (1994) is the first complete game by Scott Cawthon, made with *Klik & Play*.", "It is played with the mouse: the dinosaur is where the mouse is. The left button starts the game. To get to the next level, go out where the red arrow points. Escape or Alt + F4 leaves the game.", ["fullwin", "follow", "dinosaur"]),
 ]

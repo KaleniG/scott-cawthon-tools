@@ -478,7 +478,10 @@ start_window() { # sets DISPLAY and screen_pid
   local kind=-decorate
   if [ -n "${FRAME_PICTURE:-}" ]; then kind=-fullscreen preload="$fit"; fi
 #}
-#{controls
+#{scaled
+#{no-native
+  local kind=-decorate
+#}
   # The X server is always as large as the picture of the game, and the desktop enlarges the window:
   # 120 is its size as it is, 60 twice as large. Only what leaves no fractions works.
   # Without -noreset, it would start over if the first program left before the next one came, and the
@@ -492,16 +495,19 @@ start_window() { # sets DISPLAY and screen_pid
   else
     window="@PICTUREW@x@PICTUREH@"
   fi
+#{moving
+  screen_width=@PICTUREW@ screen_height=@PICTUREH@
+#}
 #}
   env ${preload:+"LD_PRELOAD=$preload"} FRAME_TITLE="$title" FRAME_APP="$name" \
-#{controls
+#{scaled
     FRAME_SCALE="$scale" \
 #}
 #{native
     Xwayland -displayfd 7 -geometry "$window" "$kind"@MOREX@ >/dev/null 2>&1 9>&- &
 #}
 #{no-native
-    Xwayland -displayfd 7 -geometry "$window" -decorate >/dev/null 2>&1 9>&- &
+    Xwayland -displayfd 7 -geometry "$window" -decorate@MOREX@ >/dev/null 2>&1 9>&- &
 #}
   screen_pid=$!
   exec 7>&-
@@ -571,7 +577,12 @@ watch_window() {
 #}
 #{small-window
       # Not the game's messages, and not a window that fills the screen by itself
+#{window
+      if [ "$width" -lt $((game_width * 9 / 10)) ] || [ "$width" -gt "$screen_width" ]; then continue; fi
+#}
+#{no-window
       if [ "$width" -lt $((game_width * 9 / 10)) ] || [ "$width" -ge "$screen_width" ]; then continue; fi
+#}
       if [ "$x $y" != "$(((screen_width - width) / 2)) $(((screen_height - height) / 2))" ]; then
         xdotool windowmove "$window" $(((screen_width - width) / 2)) $(((screen_height - height) / 2)) 2>/dev/null || true
       fi
@@ -764,13 +775,24 @@ cmd_play() { # alone | online
   # In full screen, the game starts without flickering
   if [ -n "$window" ] && [ -x "$cover" ]; then
 #}
+#{small-window
+  # In full screen, the window of the game never becomes as large as the screen
+  if [ -n "$window" ] && [ -x "$cover" ]; then
+#}
+#{no-small-window
 #{no-fullwin
   if [ -x "$cover" ]; then
+#}
 #}
     "$cover" "$wmclass" - @MODEW@ @MODEH@@ALONE@ >/dev/null 2>&1 9>&- &
     helpers+=($!)
   fi
 #}
+#}
+#{drive
+  # The game keeps what it has to remember at the top of the drive it is started from. That would be
+  # the one with all of this PC, where it must not write. So its folder is a drive of its own.
+  ln -sfn "$game" "$WINEPREFIX/dosdevices/g:"
 #}
   cd "$game/$(dirname "$program")"
   file="${program##*/}"

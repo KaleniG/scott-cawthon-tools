@@ -251,6 +251,9 @@ elsewhere, `install` downloads it.
 #{window
 
 **The small window.** The game itself only knows full screen. For the window, it gets an X server of its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
+#{small-window
+The X server is always as large as the picture of the game. For a larger window, `frame.c` tells `Xwayland` to have all of it enlarged.
+#}
 #{own-full
 Full screen works the same way on a desktop with Wayland, because GNOME sometimes misses that this game draws anything, and the picture would stay black.
 #}
@@ -266,6 +269,10 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 #{left
 
 **A screen of its own.** Wine draws the enlarged picture of this game at the left edge of the screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server of its own (`Xwayland`, in full screen), where it can move the window to the middle. This needs a desktop with Wayland; elsewhere, the game starts without it.
+#}
+#{drive
+
+**Saving.** The game keeps what it has to remember, also your progress, at the top of the drive it is started from. With Wine, that would be the one with all of your PC, where it must not write, and it would forget everything. So the script makes the folder of the game a drive of its own, `G:`.
 #}
 #{small-window
 

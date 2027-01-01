@@ -176,7 +176,13 @@ int main(int argc, char **argv) {
   for (int time = 0, ready = 0, waited = 0; time < LONGEST && ready < READY; time += STEP) {
     for (int i = 0; i < STEP / 5; i++) { usleep(5000); if (alone) below(display, black); }
     XRaiseWindow(display, black);
+#{small-window
+    /* The window of this game is a little smaller than the picture at times */
+    Window game = find(display, DefaultRootWindow(display), argv[1], width * 9 / 10, height * 9 / 10, 2);
+#}
+#{no-small-window
     Window game = find(display, DefaultRootWindow(display), argv[1], width, height, 2);
+#}
     ready = game ? ready + STEP : 0;
     if (!game || ready % 200) continue;
     if (alone) { /* the script may still move it to the middle */
