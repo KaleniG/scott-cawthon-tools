@@ -31,11 +31,10 @@
 #{xdo
 , xdotool
 #}
-#{ownx
+#{watch
 , xwayland
 #}
 #{window
-, xwayland
 , zenity
 #}
 #{follow

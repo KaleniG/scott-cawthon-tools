@@ -473,6 +473,9 @@ start_window() { # sets DISPLAY and screen_pid
 # game's window the keyboard@ANDMOVE@.
 watch_window() {
   local windows focus
+#{fullwin
+  local window_id size
+#}
 #{moving
   local window key value x y width height
 #}
@@ -490,6 +493,17 @@ watch_window() {
     if [ -z "$focus" ] || ! grep -qx "$focus" <<<"$windows"; then
       xdotool windowfocus "$(tail -n 1 <<<"$windows")" 2>/dev/null || true
     fi
+#{fullwin
+    # The game wants its window to fill the screen, which only a desktop would do. Its other windows
+    # have no size to speak of.
+    for window_id in $windows; do
+      size="$(xdotool getwindowgeometry --shell "$window_id" 2>/dev/null)" || continue
+      if [[ "$size" =~ WIDTH=([0-9]+).*HEIGHT=([0-9]+) ]] && [ "${BASH_REMATCH[1]}" -gt 100 ] &&
+        [ "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" != "$window" ]; then
+        xdotool windowmove "$window_id" 0 0 windowsize "$window_id" "${window%x*}" "${window#*x}" 2>/dev/null || true
+      fi
+    done
+#}
 #{moving
     for window in $windows; do
       x="" y="" width=0 height=0
@@ -567,6 +581,18 @@ cmd_play() { # alone | online
   allow_4gb || echo "Note: the game only gets 2 GB of memory and may crash." >&2
 #}
 #{window
+#{no-ownx
+#{fullwin
+  local screen_pid=""
+  if [ -n "$window" ]; then
+    start_window
+    watch_window 9>&- &
+  else
+    full_screen 9>&- &
+  fi
+  helpers+=($!)
+#}
+#{no-fullwin
   local screen_pid=""
 #{own-full
   # Full screen is such a window, too: on the desktop, GNOME sometimes misses that this game draws
@@ -601,14 +627,24 @@ cmd_play() { # alone | online
   fi
   helpers+=($!)
 #}
+#}
+#}
 #{ownx
+#{window
+  local screen_pid screen_width="${window%x*}" screen_height="${window#*x}"
+  if [ -n "$window" ]; then start_window; else start_screen; fi
+#}
+#{no-window
   local screen_pid screen_width screen_height
   start_screen
+#}
   if [ -n "$screen_pid" ]; then watch_window 9>&- & helpers+=($!); fi
 #}
 #{fullwin
+#{no-window
   full_screen 9>&- &
   helpers+=($!)
+#}
 #}
 #{bars
 #{no-window
@@ -679,7 +715,7 @@ cmd_choose() {
       return
     fi # anything else: full screen, also if the question didn't work
   fi
-  cmd_play
+  cmd_play@WINDOWMODE@
 }
 
 #}
@@ -731,11 +767,11 @@ cmd_status() {
 #{window
 case "${1:-choose}" in
   choose) cmd_choose ;;
-  play) cmd_play ;;
+  play) cmd_play@WINDOWMODE@ ;;
   window)
     window="${2:-@SMALL@}"
     [[ "$window" =~ ^[0-9]+x[0-9]+$ ]] || die "the size should look like @SMALL@"
-    cmd_play
+    cmd_play@WINDOWMODE@
     ;;
 #}
 #{no-window
