@@ -63,6 +63,7 @@ def make(g):
     if flags & {"follow", "window"}: flags.add("free-mouse")
     if "follow" not in flags: flags.add("no-follow")
     if "dinosaur" not in flags: flags.add("no-dinosaur")
+    if "menu" not in flags: flags.add("no-menu")
     if flags >= {"fullwin", "window"} or flags >= {"small-window", "window"}: flags.add("keeping")
     if "controls" not in flags: flags.add("no-controls")
     flags.add("scaled" if "controls" in flags or flags >= {"window", "small-window"} else "no-scaled")

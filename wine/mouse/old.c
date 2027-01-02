@@ -35,6 +35,11 @@ __asm__("_move:\n pushal\n pushl %esi\n call _aim\n addl $4, %esp\n popal\n jmp 
 /* Nobody holds the mouse in the middle any more */
 static BOOL WINAPI leave_mouse(int x, int y) { (void)x; (void)y; return TRUE; }
 
+#{menu
+/* The key F8 would bring the menu back, over the picture */
+static BOOL WINAPI no_menu(HWND which, HMENU menu) { (void)menu; return SetMenu(which, NULL); }
+
+#}
 /* The title and the frame of the game's window are not to be seen anyway. With them, it is larger than
  * the screen, so the engine cuts something off, and the picture is not where Windows thinks. So the
  * window gets exactly the size of the picture, which is a window inside of it. Some games have no
@@ -47,6 +52,9 @@ static BOOL WINAPI place(HWND which, HWND after, int x, int y, int width, int he
   GetClassNameA(which, kind, sizeof kind);
   if (style & WS_THICKFRAME) framed = around;
   if (!strcmp(kind, "CncEditClassTh") && around && around == framed && !(how & SWP_NOSIZE)) {
+#{menu
+    SetMenu(around, NULL); /* its keys still work */
+#}
     SetWindowLongA(around, GWL_STYLE, style & ~(WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX));
     SetWindowPos(around, NULL, (GetSystemMetrics(SM_CXSCREEN) - width) / 2, (GetSystemMetrics(SM_CYSCREEN) - height) / 2, width, height,
                  SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
@@ -116,5 +124,8 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD why, void *unused) {
   put(noted + 6, (void *)move);
   instead(program, "SetCursorPos", (void *)leave_mouse);
   instead(program, "SetWindowPos", (void *)place);
+#{menu
+  instead(program, "SetMenu", (void *)no_menu);
+#}
   return TRUE;
 }

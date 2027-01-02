@@ -292,8 +292,13 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 #{dinosaur
 **The mouse.** The game holds the mouse in the middle of the screen and moves the dinosaur by as much as the mouse moves away from there. So the dinosaur is never where the mouse is, and with a mouse that only knows places, as in a virtual machine, it doesn't move at all. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which changes that in memory, and lets Escape close the game.
 #}
+#{menu
+**The menu.** The game has a menu above its picture, and together they would be larger than its full screen. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which takes the menu and the frame away from the window. This only changes the game in memory. The keys of the menu still work.
+#}
+#{no-menu
 #{no-dinosaur
 **The mouse.** The engine of this game can draw a mouse pointer of its own. Then it holds the real mouse in the middle of the screen and moves the pointer by as much as the mouse moves away from there. With a mouse that only knows places, as in a virtual machine, it doesn't move at all. `mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which puts the pointer where the mouse is. This only changes the game in memory.
+#}
 #}
 #}
 #{fullwin
