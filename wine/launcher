@@ -660,6 +660,24 @@ allow_4gb() {
 }
 
 #}
+#{fades
+# A mistake in the engine of the game: after something has faded in, its picture can still ask for an
+# object that is already gone, and then the game crashes, here often in its first second. This
+# repairs the installed copy. A line: place in the file, what is there, what it gets.
+repair_fades() {
+  local file="$game/$program" place old new now
+  while read -r place old new; do
+    now="$(od -An -v -tx1 -j"$place" -N$((${#old} / 2)) "$file" | tr -d ' \n')"
+    if [ "$now" = "$new" ]; then continue; fi
+    [ "$now" = "$old" ] || return 1
+    # shellcheck disable=SC2001,SC2059
+    printf "$(sed 's/../\\x&/g' <<<"$new")" | dd of="$file" bs=1 seek="$place" conv=notrunc status=none
+  done <<'CHANGES'
+@FADES@
+CHANGES
+}
+
+#}
 #{midi
 # The music of the game is MIDI: only notes, no sound. Windows has a synthesizer that plays them, Wine
 # doesn't. So FluidSynth does that while the game runs; Wine finds it by itself.
@@ -701,6 +719,9 @@ cmd_play() { # alone | online
   wine_settings
 #{memory
   allow_4gb || echo "Note: the game only gets 2 GB of memory and may crash." >&2
+#}
+#{fades
+  repair_fades || echo "Note: this is another version of the game, and it may crash when it starts." >&2
 #}
 #{window
 #{no-ownx

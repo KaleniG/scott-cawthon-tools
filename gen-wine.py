@@ -2,7 +2,7 @@
 # Writes the project of each Windows game from wine/ and games_wine.py.
 #   gen-wine.py [NAME ...]      (all, without names)
 # Makes ~/Projects/NAME; doesn't commit. icons/NAME.png must exist.
-import base64, hashlib, json, os, re, shutil, sys, textwrap
+import base64, hashlib, json, os, re, shutil, sys, textwrap, fades
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 from games_wine import GAMES
@@ -76,6 +76,7 @@ def make(g):
     if "ownx" not in flags: flags.add("no-ownx")
     if "fullwin" not in flags: flags.add("no-fullwin")
     if "memory" not in flags: flags.add("no-memory")
+    if "fades" not in flags: flags.add("no-fades")
     if "own-full" not in flags: flags.add("no-own-full")
     if flags & {"window", "ownx"}: flags.add("watch")
     if flags & {"bars", "left"}: flags.add("small")
@@ -113,6 +114,7 @@ def make(g):
         MODEW=str(g.get("mode", (4, 3))[0]), MODEH=str(g.get("mode", (4, 3))[1]),
         QWMCLASS=q(g.get("wmclass", program.split("/")[-1].lower())), NIXWMCLASS=nixq(g.get("wmclass", program.split("/")[-1].lower())),
         DESKTOPCLASS=name if "rename" in flags else g.get("wmclass", program.split("/")[-1].lower()), DEFAULTMODE=g.get("mode_default", "alone"), QONLINE=q(g.get("online", "")), SEARCHMORE=q("|" + name) if "rename" in flags else "",
+        FADES="\n".join(f"{at} {old.hex()} {new.hex()}" for at, old, new in fades.changes(f"{d}/{program}")) if "fades" in flags else "",
         HELP=helpfolder, HELPNOTE="the game may be in slow motion" if "gather" in flags else "the mouse may not work in the game",
         ARGS=" " + g["args"] if g.get("args") else "", COMMENT=g["comment"], NIXCOMMENT=nixq(g["comment"]),
         EXTRACOPY=(' "$here/fonts"' if "font" in flags else "") + (' "$here/bars.c"' if "bars" in flags else "") + (' "$here/frame.c"' if "window" in flags else "") + (' "$here/cover.c"' if "cover" in flags else "") + (' "$here/fit.c"' if "native" in flags else "") + (' "$here/controls"' if "controls" in flags else "") + (' "$here/' + helpfolder + '"' if "loaded" in flags else ""),

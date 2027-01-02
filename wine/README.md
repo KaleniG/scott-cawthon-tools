@@ -179,9 +179,18 @@ The game gets a Wine folder of its own, and its file is not changed.
 #}
 #}
 #{memory
+#{no-fades
 The game gets a Wine folder of its own. Only one bit in the installed copy is changed, see the next paragraph.
+#}
+#{fades
+The game gets a Wine folder of its own. Only a few bytes in the installed copy are changed, see the next two paragraphs.
+#}
 
 **Memory.** Windows gives old programs 2 GB of memory. With Wine, that isn't enough for all the pictures and sounds of this game, and it would crash in the middle of playing. One bit at the start of a program says that it can handle 4 GB. The script sets it before the game starts.
+#{fades
+
+**Crashing at the start.** The engine has a mistake: when something has faded in, its picture can still ask for an object that the game has already deleted. With saved progress, that happens in the first second, and often the game closed right away. The script repairs this, too, before the game starts.
+#}
 #}
 #{setup
 
