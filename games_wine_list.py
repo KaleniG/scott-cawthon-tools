@@ -73,7 +73,7 @@ G("the-desolate-hope", "The Desolate Hope", 2012, "TheDesolateHope", "The Desola
 G("the-desolate-room", "The Desolate Room", 2007, "TheDesolateRoom", "The Desolate Room", ["TDR.exe", "cncs232.dll"], "Repair the memories of a broken robot",
   "*The Desolate Room* (2007) by Scott Cawthon is a role-playing game about a robot and the memories of the machines around it.", OLD + QUIT, ["bars", "steady"]),
 G("slumberfish", "Slumberfish!", 2011, "Slumberfish", "Slumberfish", "Slumberfish.exe", "Don't wake the fish",
-  "*Slumberfish!* (2011) by Scott Cawthon is a puzzle game with colored balls and sleeping fish.", MOUSE + QUIT, ["fullwin", "rename"], wmclass="stdrtex.exe"),
+  "*Slumberfish!* (2011) by Scott Cawthon is a puzzle game with colored balls and sleeping fish.", MOUSE + QUIT, ["fullwin", "rename", "window"], small="800x600", windowtext="The window is exactly as large as the game's picture, 800x600 points; for another size, put it behind, for example `slumberfish window 1200x900`.", wmclass="stdrtex.exe"),
 G("the-pilgrims-progress", "The Pilgrim's Progress: The Video Game", 2011, "ThePilgrimsProgress", "The Pilgrim's Progress The Video Game", "The Pilgrim's Progress The Video Game.exe", "The journey of Christian to the Celestial City",
   "*The Pilgrim's Progress: The Video Game* (2011) by Scott Cawthon is an action role-playing game after the book by John Bunyan.", "Arrow keys and Enter in the menu; the game explains the rest." + QUIT, ["left"], mode=(1024, 768), **STDRT),
 G("the-pilgrims-progress-demo", "The Pilgrim's Progress: The Video Game Demo", 2011, "ThePilgrimsProgressDemo", "The Pilgrim's Progress The Video Game DEMO", "The Pilgrim's Progress The Video Game DEMO.exe", "The first part of Christian's journey",
