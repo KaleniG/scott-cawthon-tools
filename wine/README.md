@@ -232,7 +232,12 @@ elsewhere, `install` downloads it.
 #}
 #{controls
 
+#{server
 **Fields and lists.** The name, the chat and the lists are ordinary fields of Windows, and Wine draws the picture of the game above them: you would not see them. `controls/controls.c`, a small Windows program, looks where they are, and `controls/holes.c` cuts holes into the picture there. That only works in an X server with the shape of the picture. So on a desktop with Wayland, the game gets one of its own (`Xwayland`) also in full screen, just as large as the picture, and the desktop enlarges all of it. `fit.c` sees to it that it keeps its shape. For a larger window, `frame.c` tells `Xwayland` to have it enlarged, too.
+#}
+#{no-server
+**The texts.** What somebody says is in an ordinary text field of Windows, which Wine doesn't enlarge. And Wine draws the picture of the game above it: you would not see it. `controls/controls.c`, a small Windows program, looks where it is, and `controls/holes.c` cuts holes into the picture there. That only works in an X server with the shape of the picture. So on a desktop with Wayland, the game gets one of its own (`Xwayland`) also in full screen, just as large as the picture, and the desktop enlarges all of it. `fit.c` sees to it that it keeps its shape. For a larger window, `frame.c` tells `Xwayland` to have it enlarged, too.
+#}
 #}
 #{native
 #{no-controls
@@ -274,6 +279,10 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 
 **Saving.** The game keeps what it has to remember, also your progress, at the top of the drive it is started from. With Wine, that would be the one with all of your PC, where it must not write, and it would forget everything. So the script makes the folder of the game a drive of its own, `G:`.
 #}
+#{midi
+
+**The music.** It is MIDI: only notes, no sound. Windows has a synthesizer that plays them, Wine doesn't. So the script starts [FluidSynth](https://www.fluidsynth.org) together with the game. The instruments come from a sound font: with Nix, that is [GeneralUser GS](https://schristiancollins.com/generaluser.php), elsewhere the one of your system, so the music may sound a bit different there.
+#}
 #{small-window
 
 **A screen of its own.** The game only has a small window of @MODEW@x@MODEH@. So the script starts it in an X server of its own (`Xwayland`), which is just as high and is shown in full screen. This needs a desktop with Wayland; elsewhere, the game opens in its small window.
@@ -313,6 +322,10 @@ Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems a
   with them. Please don't upload the game here or ask for it in the issues.
 #{dxvk
 - DXVK: [zlib license](https://github.com/doitsujin/dxvk/blob/master/LICENSE), by its authors.
+#}
+#{midi
+- GeneralUser GS, which only the Nix package uses: © S. Christian Collins, under
+  [its own free license](https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt).
 #}
 #{font
 - The font in `fonts`: made from Liberation Sans Bold, © Red Hat, under the

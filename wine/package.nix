@@ -43,6 +43,10 @@
 #{follow
 , pkgsCross
 #}
+#{midi
+, fluidsynth
+, soundfont-generaluser-gs
+#}
 #{controls
 , libxext
 , pkgsCross
