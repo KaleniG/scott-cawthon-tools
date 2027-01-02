@@ -56,8 +56,8 @@ cp cover.c "$work/zip/"
 #{controls
 cp -r controls "$work/zip/"
 #}
-#{follow
-cp -r mouse "$work/zip/"
+#{loaded
+cp -r @HELP@ "$work/zip/"
 #}
 #{font
 cp -r fonts "$work/zip/"

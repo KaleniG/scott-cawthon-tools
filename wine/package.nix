@@ -40,7 +40,7 @@
 #{window
 , zenity
 #}
-#{follow
+#{loaded
 , pkgsCross
 #}
 #{midi
@@ -79,16 +79,16 @@ let
   };
 
 #}
-#{follow
-  # Two small Windows programs that are loaded with the game, see the folder mouse
+#{loaded
+  # Two small Windows programs that are loaded with the game, see the folder @HELP@
   helper = (pkgsCross.mingw-msvcrt-i686 or pkgsCross.mingw32).stdenv.mkDerivation {
     name = "@NAME@-helper";
-    src = ./mouse;
+    src = ./@HELP@;
     buildPhase = ''
       $CC -O2 -Wall -Wextra -static -o start.exe start.c
-      $CC -O2 -Wall -Wextra -static -shared -o mouse.dll mouse.c
+      $CC -O2 -Wall -Wextra -static -shared -o @HELP@.dll @HELP@.c
     '';
-    installPhase = "install -Dm644 -t $out start.exe mouse.dll";
+    installPhase = "install -Dm644 -t $out start.exe @HELP@.dll";
   };
 
 #}

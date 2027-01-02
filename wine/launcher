@@ -67,8 +67,8 @@ controls="${@VAR@_CONTROLS:-$data/controls.exe}" holes="${@VAR@_HOLES:-$data/hol
 soundfont="${@VAR@_SOUNDFONT:-}" # the sounds for start_music; empty: look for one of the system
 
 #}
-#{follow
-follow="${@VAR@_HELPER:-$data/helper}" # start.exe and mouse.dll, see the folder mouse
+#{loaded
+follow="${@VAR@_HELPER:-$data/helper}" # start.exe and @HELP@.dll, see the folder @HELP@
 
 #}
 #{window
@@ -307,15 +307,15 @@ cmd_install() {
     fi
   fi
 #}
-#{follow
+#{loaded
   if [ ! -f "$follow/start.exe" ]; then
     if command -v i686-w64-mingw32-gcc >/dev/null; then
       mkdir -p "$follow"
-      i686-w64-mingw32-gcc -O2 -static -shared -o "$follow/mouse.dll" "$here/mouse/mouse.c" &&
-        i686-w64-mingw32-gcc -O2 -static -o "$follow/start.exe" "$here/mouse/start.c" ||
-        echo "Note: the folder mouse could not be compiled, so the mouse may not work in the game." >&2
+      i686-w64-mingw32-gcc -O2 -static -shared -o "$follow/@HELP@.dll" "$here/@HELP@/@HELP@.c" &&
+        i686-w64-mingw32-gcc -O2 -static -o "$follow/start.exe" "$here/@HELP@/start.c" ||
+        echo "Note: the folder @HELP@ could not be compiled, so @HELPNOTE@." >&2
     else
-      echo "Note: without i686-w64-mingw32-gcc, the mouse may not work in the game." >&2
+      echo "Note: without i686-w64-mingw32-gcc, @HELPNOTE@." >&2
     fi
   fi
 #}
@@ -848,14 +848,14 @@ cmd_play() { # alone | online
     "$WINE" "$file" >"$data/wine.log" 2>&1 9>&- || true
   fi
 #}
-#{follow
+#{loaded
   if [ -f "$follow/start.exe" ]; then
     "$WINE" "$follow/start.exe" "$file" >"$data/wine.log" 2>&1 9>&- || true
   else
     "$WINE" "$file" >"$data/wine.log" 2>&1 9>&- || true
   fi
 #}
-#{no-follow
+#{no-loaded
 #{no-server
 #{controls
   # Wine draws the picture of the game above its text fields. This cuts holes for them.

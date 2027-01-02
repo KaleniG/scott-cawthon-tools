@@ -171,10 +171,10 @@ folder and, if you used `menu`, also `~/.local/share/applications/@NAME@.desktop
 ## How it works
 
 #{no-memory
-#{no-follow
+#{no-loaded
 The game gets a Wine folder of its own. It is not changed in any way.
 #}
-#{follow
+#{loaded
 The game gets a Wine folder of its own, and its file is not changed.
 #}
 #}
@@ -286,6 +286,10 @@ Full screen works the same way on a desktop with Wayland, because GNOME sometime
 #{small-window
 
 **A screen of its own.** The game only has a small window of @MODEW@x@MODEH@. So the script starts it in an X server of its own (`Xwayland`), which is just as high and is shown in full screen. This needs a desktop with Wayland; elsewhere, the game opens in its small window.
+#}
+#{gather
+
+**Small things that move.** The engine of this game copies every place of its picture that has changed to the screen, one by one. With Wine, each of these copies takes as long as a whole picture. With thirty insects on the ground, everything would be in slow motion, except while you walk: then the engine copies the whole picture at once. `draw/start.c` starts the game with `draw/draw.c` loaded into it, which makes one copy out of all those of a picture. This only changes the game in memory.
 #}
 #{follow
 
