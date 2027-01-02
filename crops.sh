@@ -33,4 +33,5 @@ band fnaf-world-demo "$(own fnaf-world-demo)" DEMO '#8c1f12'
 band fnaf-world-halloween-edition "$(own fnaf-world-halloween-edition)" HALLOWEEN '#c8641a' 34
 band ultimate-custom-night-demo "$(own ultimate-custom-night-demo)" DEMO '#3a3a3a'
 [ -f F-pp.png ] && magick $O/the-pilgrims-progress.png t4.png && band the-pilgrims-progress-demo t4.png DEMO '#6b3a1a'
-cp $O/slumberfish.png t5.png; magick -size 256x256 gradient:'#2a1a5e-#0c0a24' \( t5.png -resize 200x200 \) -gravity north -geometry +0+4 -composite t6.png; band slumberfish-free t6.png FREE '#3a2a8c'
+cp ~/Projects/scott-cawthon-tools/icons/parts/slumberfish-ball.png t5.png; magick -size 256x256 gradient:'#2a1a5e-#0c0a24' \( t5.png -resize 200x200 \) -gravity center -composite $O/slumberfish.png
+magick -size 256x256 gradient:'#2a1a5e-#0c0a24' \( t5.png -resize 200x200 \) -gravity north -geometry +0+4 -composite t6.png; band slumberfish-free t6.png FREE '#3a2a8c'
